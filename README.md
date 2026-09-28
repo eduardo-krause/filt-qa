@@ -10,7 +10,7 @@ Você vai receber um e-mail do GitHub convidando para o repositório `filt-qa`. 
 **2. No Claude Code, cole estes dois comandos (um de cada vez) e aperte Enter**
 
 ```
-/plugin marketplace add eduardo-krause/filt-qa
+/plugin marketplace add https://github.com/eduardo-krause/filt-qa.git
 ```
 ```
 /plugin install filt-qa@filt-qa
@@ -18,7 +18,13 @@ Você vai receber um e-mail do GitHub convidando para o repositório `filt-qa`. 
 
 Se abrir uma janela do GitHub pedindo login, entre com a conta que recebeu o convite.
 
-Pronto. Não precisa instalar mais nada.
+> **Deu "HTTPS authentication failed"?** O computador ainda não tem login no GitHub. Faça uma vez, fora do Claude Code, e depois repita o passo 2:
+> - **Windows:** instale o GitHub CLI (`winget install GitHub.cli`), abra um terminal novo e rode `gh auth login` e depois `gh auth setup-git`.
+> - **Linux/WSL:** `sudo apt install gh`, depois `gh auth login` e `gh auth setup-git`.
+>
+> No `gh auth login`, escolha: GitHub.com → HTTPS → Yes → Login with a web browser, e cole o código no navegador.
+
+Pronto. Não precisa instalar mais nada. Funciona no **Windows**, no **Linux** e no **WSL**.
 
 ## Como usar
 

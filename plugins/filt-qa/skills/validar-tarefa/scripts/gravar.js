@@ -11,7 +11,7 @@ const RAIZ = path.join(__dirname, '..');
 const CTRL = cfg.arquivoGravacao;
 // ffmpeg do Playwright: caminho do config (preenchido pelo configurar.py) ou o primeiro ffmpeg-* ao lado do chromium
 const FFMPEG = cfg.playwright.ffmpeg || (() => { const base = path.dirname(path.dirname(path.dirname(cfg.playwright.chrome)));
-  const d = fs.readdirSync(base).filter((x) => /^ffmpeg-/.test(x)).sort().pop(); return d ? path.join(base, d, 'ffmpeg-win64.exe') : 'ffmpeg'; })();
+  const d = fs.readdirSync(base).filter((x) => /^ffmpeg-/.test(x)).sort().pop(); return d ? path.join(base, d, process.platform === 'win32' ? 'ffmpeg-win64.exe' : 'ffmpeg-linux') : 'ffmpeg'; })();
 const FPS = 8;
 
 async function gravar(nome, tarefaArg) {

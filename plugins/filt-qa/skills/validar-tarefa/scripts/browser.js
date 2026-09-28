@@ -19,7 +19,8 @@ function status() {
   if (cmd === 'start') {
     if (up) return console.log('já rodando na porta ' + port);
     const prof = cfg.perfilNavegador; require('fs').mkdirSync(prof, { recursive: true });
-    const ch = spawn(cfg.playwright.chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
+    const extra = process.platform === 'win32' ? [] : ['--no-sandbox', '--disable-dev-shm-usage'];  // Linux/WSL: sandbox e /dev/shm pequenos
+    const ch = spawn(cfg.playwright.chrome, ['--headless=new', ...extra, `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
       '--window-size=1600,900', 'about:blank'], { detached: true, stdio: 'ignore', windowsHide: true });
     ch.unref();
     for (let i = 0; i < 30 && !(await status()); i++) await new Promise((r) => setTimeout(r, 300));
@@ -27,7 +28,8 @@ function status() {
   }
   if (cmd === 'stop') {
     try {
-      execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='chrome.exe'\\" | Where-Object { $_.CommandLine -like '*remote-debugging-port=${port}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"`, { windowsHide: true, stdio: 'ignore' });
+      if (process.platform === 'win32') execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='chrome.exe'\\" | Where-Object { $_.CommandLine -like '*remote-debugging-port=${port}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"`, { windowsHide: true, stdio: 'ignore' });
+      else execSync(`pkill -f -- "--remote-debugging-port=${port}"`, { stdio: 'ignore' });
     } catch (e) {}
     return console.log('parado');
   }
