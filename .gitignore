@@ -1,0 +1,10 @@
+# dados pessoais e de execução — nunca versionar
+config.json
+.sessao.json
+.gravacao.json
+.perfil-chrome/
+.perfil-figma/
+historico-validacoes/
+__pycache__/
+*.pyc
+node_modules/
