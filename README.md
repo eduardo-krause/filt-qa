@@ -5,7 +5,7 @@ Duas skills:
 - **regras-sistema-filt** — fluxos de tela e tabelas do banco já confirmados em teste.
 
 ## Instalação (uma vez)
-1. No Claude Code: `/plugin marketplace add <URL do repositório>` e depois `/plugin install filt-qa@filt-qa`.
+1. No Claude Code: `/plugin marketplace add eduardo-krause/filt-qa` e depois `/plugin install filt-qa@filt-qa`.
 2. O repositório é **privado**: a máquina precisa estar logada no GitHub com a conta convidada — instale o GitHub CLI (`winget install GitHub.cli`), rode `gh auth login` e depois `gh auth setup-git`.
 3. Em `/plugin` → Marketplaces → filt-qa, ligue a **atualização automática** (as novas versões chegam ao abrir o Claude Code).
 4. **Atualização semanal garantida** (mesmo sem reabrir o Claude Code): na pasta do repositório clonado, ou baixando só o arquivo, rode uma vez `powershell -ExecutionPolicy Bypass -File agendar-atualizacao-semanal.ps1`. Isso agenda no Windows, toda segunda às 08:30, `claude plugin marketplace update filt-qa` + `claude plugin update filt-qa@filt-qa` (log em `%USERPROFILE%\.claudeilt-qatualizacao.log`).
