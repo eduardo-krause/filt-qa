@@ -15,5 +15,4 @@ Duas skills:
 - `~/.claude/historico-validacoes/NMTZ-<n>/` — prints, vídeos, `dados.json` e scripts de cada tarefa validada.
 - `~/Videos/<número da tarefa>/` — cópia dos vídeos de bug.
 
-## Quem altera
-Só o mantenedor publica mudanças (branch principal protegido). Sugestões de regra ou fluxo novo: mande para o mantenedor.
+
