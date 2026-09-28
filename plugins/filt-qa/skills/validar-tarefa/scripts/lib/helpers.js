@@ -102,6 +102,14 @@ async function obrigatorios(p, fechar = true) {
 
 // Clica em Salvar do registro e diz o que aconteceu.
 async function salvar(p) {
+  // Trava de DF-e: em rotina fiscal, só salva depois de conferir que nenhum DF-e está em PRODUÇÃO
+  // (checar_dfe.py / checar_dfe.py --producao ou o passo checar_dfe_tela para base sem acesso ao banco).
+  if (/\/nota\/|conhecimento-de-transporte|\/pdv|manifesto|nfce|mdfe/i.test(p.url())) {
+    const s = cfg.lerSessao(); const chk = s.ambiente === 'producao' ? s.dfe_producao : s.dfe_at;
+    if (!chk) throw new Error('BLOQUEADO: confira o DF-e antes de salvar em rotina fiscal — python checar_dfe.py' + (s.ambiente === 'producao' ? ' --producao (ou node run.js checar_dfe_tela, se a base não tiver banco liberado)' : ''));
+    if (chk.empresa && s.producao && s.ambiente === 'producao' && chk.empresa !== s.producao.empresa) throw new Error(`BLOQUEADO: a conferência do DF-e foi da base "${chk.empresa}", mas a sessão está em "${s.producao.empresa}". Conferir de novo.`);
+    if (!chk.ok) throw new Error('BLOQUEADO: ' + chk.bloqueio);
+  }
   await obrigatorios(p, true);
   await p.locator('button:has-text("Salvar")').first().click();
   await esperar(p, 6000);

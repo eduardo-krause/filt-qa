@@ -7,11 +7,14 @@ module.exports = async (p, args, lib, { cfg }) => {
   if (!m) throw new Error('informe {"tarefa":"NMTZ-<numero>"}');
   if (args.empresa) throw new Error('BLOQUEADO: não é permitido escolher outra empresa/base.');
   const numero = m[1];
+  if (cfg.tarefa !== 'PADRAO' && cfg.tarefa !== `NMTZ-${numero}`) throw new Error(`BLOQUEADO: FILT_QA_TAREFA=${cfg.tarefa}, mas o login é da NMTZ-${numero}. Use a mesma tarefa nos dois.`);
   const producao = args.ambiente === 'producao';
   let base, empresaAlvo;
   if (producao) {
     base = new URL(cfg.producao.url).origin;
-    empresaAlvo = cfg.producao.empresa;
+    const lista = cfg.producao.basesTeste || [];
+    if (args.base && !lista.some((b) => b.toLowerCase() === String(args.base).toLowerCase())) throw new Error(`BLOQUEADO: "${args.base}" não está em producao.basesTeste do config.json — só bases de teste da própria pessoa.`);
+    empresaAlvo = args.base || cfg.producao.empresa;
   } else {
     if (args.numero && String(args.numero) !== numero) throw new Error('BLOQUEADO: só é permitido usar o AT da própria tarefa.');
     if (!args.url) throw new Error('informe a URL do AT que a pessoa passou: {"tarefa":"NMTZ-<n>","url":"https://..."}');

@@ -20,9 +20,10 @@ module.exports = async (p, args, lib, { sessao }) => {
   const grava = (args.acoes || []).some((a) => ['salvar', 'acerto', 'confirmar'].includes(Object.keys(a)[0]) || (a.menu && a.menu !== true));
   const fiscal = /\/nota\/|conhecimento-de-transporte|\/pdv|manifesto|nfce|mdfe/i.test(p.url());
   // Emitir documento fiscal é permitido — desde que o DF-e NÃO esteja em ambiente PRODUÇÃO (conferido por checar_dfe.py).
+  // (a trava fica também dentro de lib.salvar, para valer em qualquer passo)
   if (grava && fiscal) {
     const chk = sessao.ambiente === 'producao' ? sessao.dfe_producao : sessao.dfe_at;
-    if (!chk) throw new Error(`BLOQUEADO: rode antes "python checar_dfe.py${sessao.ambiente === 'producao' ? ' --producao' : ''}" para conferir o ambiente do DF-e.`);
+    if (!chk) throw new Error(`BLOQUEADO: confira o DF-e antes — python checar_dfe.py${sessao.ambiente === 'producao' ? ' --producao, ou node run.js checar_dfe_tela' : ''}.`);
     if (!chk.ok) throw new Error('BLOQUEADO: ' + chk.bloqueio);
   }
   // PRODUÇÃO (só bases de teste de config producao.basesTeste): lançamentos pela tela liberados; a trava de DF-e acima continua valendo.

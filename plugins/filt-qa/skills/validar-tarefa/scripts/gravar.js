@@ -1,5 +1,5 @@
 // Grava em vídeo (.webm) a aba do navegador persistente enquanto os passos rodam.
-// uso: node gravar.js start <nome-do-cenario> [NMTZ-xxxx]   (fica em segundo plano até o stop; passe a tarefa — o .sessao.json é compartilhado entre sessões)
+// uso: node gravar.js start <nome-do-cenario> [NMTZ-xxxx]   (fica em segundo plano até o stop; usa a sessão de FILT_QA_TAREFA)
 //      node gravar.js stop                       (finaliza e gera <pastaTrabalho>/<tarefa>/videos/<nome>.webm)
 const cfg = require('./lib/cfg');
 const path = require('path');
@@ -8,16 +8,18 @@ const { spawn } = require('child_process');
 const { chromium } = require(path.join(cfg.playwright.nodeModules, 'playwright'));
 
 const RAIZ = path.join(__dirname, '..');
-const CTRL = path.join(cfg.home, '.gravacao.json');
-const FFMPEG = path.join(path.dirname(path.dirname(path.dirname(cfg.playwright.chrome))), 'ffmpeg-1011', 'ffmpeg-win64.exe');
+const CTRL = cfg.arquivoGravacao;
+// ffmpeg do Playwright: caminho do config (preenchido pelo configurar.py) ou o primeiro ffmpeg-* ao lado do chromium
+const FFMPEG = cfg.playwright.ffmpeg || (() => { const base = path.dirname(path.dirname(path.dirname(cfg.playwright.chrome)));
+  const d = fs.readdirSync(base).filter((x) => /^ffmpeg-/.test(x)).sort().pop(); return d ? path.join(base, d, 'ffmpeg-win64.exe') : 'ffmpeg'; })();
 const FPS = 8;
 
 async function gravar(nome, tarefaArg) {
-  const t = (tarefaArg && /NMTZ-\d+/i.test(tarefaArg) ? tarefaArg.toUpperCase() : null) || cfg.lerSessao().tarefa || 'geral';
+  const t = (tarefaArg && /NMTZ-\d+/i.test(tarefaArg) ? tarefaArg.toUpperCase() : null) || (cfg.tarefa !== 'PADRAO' ? cfg.tarefa : null) || cfg.lerSessao().tarefa || 'geral';
   const dir = path.join(cfg.pastaTarefa(t), 'videos');
   fs.mkdirSync(dir, { recursive: true });
   const saida = path.join(dir, nome + '.webm');
-  const b = await chromium.connectOverCDP(`http://127.0.0.1:${cfg.playwright.cdpPort}`);
+  const b = await chromium.connectOverCDP(`http://127.0.0.1:${cfg.cdpPort}`);
   const page = b.contexts()[0].pages()[0];
   const frames = []; // {t, buf} — captura periódica (o screencast quase não emite quadros em headless)
   fs.writeFileSync(CTRL, JSON.stringify({ pid: process.pid, nome, saida, parar: false }));

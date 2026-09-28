@@ -13,8 +13,10 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 HOME = os.environ.get('FILT_QA_HOME') or os.path.join(os.path.expanduser('~'), '.claude', 'filt-qa')
 CFG = json.load(open(os.path.join(HOME, 'config.json'), encoding='utf8'))
 cfg = CFG['db']
+TAREFA = (os.environ.get('FILT_QA_TAREFA') or 'padrao').upper()
+ARQ_SESSAO = os.path.join(HOME, 'sessoes', TAREFA + '.json')   # uma sessão por tarefa (FILT_QA_TAREFA)
 try:
-    sess = json.load(open(os.path.join(HOME, '.sessao.json'), encoding='utf8'))
+    sess = json.load(open(ARQ_SESSAO, encoding='utf8'))
 except Exception:
     sess = {}
 

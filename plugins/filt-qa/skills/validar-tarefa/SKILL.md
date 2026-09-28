@@ -1,27 +1,32 @@
 ---
 name: validar-tarefa
-description: Valida uma tarefa do Jira (NMTZ-XXXX) de ponta a ponta no ERP Filt/Nimitz — lê a tarefa e o Confluence, monta o plano com TODOS os casos de teste, executa pela tela no AT da própria tarefa, confere no banco e gera o PDF com parecer. Use quando o usuário pedir para testar/validar/homologar uma tarefa NMTZ ou digitar /validar-tarefa.
+description: Valida uma tarefa do Jira (NMTZ-XXXX) de ponta a ponta no ERP Filt/Nimitz — lê a tarefa e o Confluence, monta o plano com TODOS os casos de teste, executa pela tela no AT da própria tarefa, confere no banco e gera o PDF com parecer. Só roda quando a pessoa digita /validar-tarefa.
+disable-model-invocation: true
 ---
 
 # Validar tarefa do Filt
 
 Scripts em `~/.claude/skills/validar-tarefa/scripts` (rodar com Bash a partir dessa pasta).
 
-## Passo inicial — Configuração da pessoa (primeira vez)
-Antes de qualquer validação, rodar `python checar_config.py` (na pasta `scripts`). Se o arquivo não existir ou vier com `faltando`:
-1. `python checar_config.py --criar` (cria `~/.claude/filt-qa/config.json` a partir do modelo).
-2. **Pedir à pessoa só o que falta**, explicando para que serve:
-   - login do ERP: CPF e senha do usuário **principal** (e do **secundário**, se ela for validar permissões);
+## Passo inicial — Preparar a máquina e os dados da pessoa (primeira vez)
+A pessoa só instalou o plugin; **todo o resto é feito aqui, sem pedir que ela rode comando**. Antes de qualquer validação:
+1. Rodar `python configurar.py` (na pasta `scripts` do skill). Ele instala o que falta (bibliotecas Python, Playwright, navegador, ffmpeg), descobre os caminhos, cria `~/.claude/filt-qa/config.json` e agenda a atualização semanal do plugin. Devolve um JSON com `feito`, `faltando_programas`, `avisos` e `config.faltando`.
+2. Se vier `faltando_programas` (Node.js ou Git): avisar a pessoa em uma frase ("vou instalar o Node.js, que o validador usa") e instalar com o comando `winget` informado. Depois rodar `configurar.py` de novo.
+3. Se vier `avisos`: resolver (ex.: repetir a instalação do navegador). Se não conseguir, explicar em linguagem simples o que falhou.
+4. **Pedir na conversa só os dados pessoais que faltam** (`config.faltando` e, se fizer sentido, `opcionais_faltando`), em uma mensagem só, dizendo para que serve cada um:
+   - login do ERP: CPF e senha do usuário **principal** (e do **secundário**, se a pessoa for validar permissões);
    - banco de homologação: host, porta, usuário e senha;
-   - pasta onde salvar o PDF do relatório;
    - opcionais: conta do Figma, **bases de teste dela** em produção (nomes exatos do login) e acesso somente leitura ao banco de produção.
-   Os caminhos do Playwright (`nodeModules`, `chrome`), eu mesmo procuro na máquina (`npm root -g`, `%LOCALAPPDATA%\ms-playwright`) e só pergunto se não achar.
-3. Gravar os valores **somente** em `~/.claude/filt-qa/config.json` (Edit/Write no arquivo). Rodar `checar_config.py` de novo até `ok: true`.
+5. Gravar as respostas **somente** em `~/.claude/filt-qa/config.json` e rodar `python checar_config.py` até `ok: true`. Confirmar para a pessoa, em linguagem simples, que está tudo pronto, sem repetir nenhuma senha.
 
 **Regras dos dados pessoais:**
 - Cada pessoa usa **as próprias** credenciais. Nunca reaproveitar dados de outra pessoa, nem pegar de outro config, memória ou histórico.
 - **Nunca** escrever CPF, senha, host ou usuário de banco no plugin, no repositório, na memória, no relatório ou em mensagem de commit. Na resposta, não repetir a senha informada: confirmar só que foi salva.
 - Se a pessoa não tiver algum acesso (ex.: banco de produção), deixar o campo vazio. A parte que depende dele fica NÃO TESTÁVEL, com o motivo.
+
+## Sessão por tarefa (sempre)
+Comece **todo** comando com a variável da tarefa: `export FILT_QA_TAREFA=NMTZ-XXXX && node run.js ...` (ou `FILT_QA_TAREFA=NMTZ-XXXX python db.py ...`).
+Cada tarefa tem **sessão, porta do navegador e perfil próprios** (`~/.claude/filt-qa/sessoes/<tarefa>.json`), então duas validações ao mesmo tempo não se misturam. O `login` recusa se a tarefa do argumento for diferente da variável. Sem a variável, os scripts usam a sessão "padrao" — só para teste rápido.
 
 ## Passo 0 — Antes de começar, SEMPRE pedir à pessoa
 Mesmo que o comando venha com argumento, confirmar/pedir (uma pergunta só, as três coisas juntas) e **não começar sem as três**:
@@ -84,11 +89,11 @@ Banco de homologação: `config.json` → `db` (acesso via `db.py`, sempre no ba
 ## Passo 3 — Ambiente
 ```bash
 node browser.js start
-node run.js login '{"tarefa":"NMTZ-XXXX","url":"<URL do AT informada pela pessoa>","base":"<base informada pela pessoa>"}'     # grava .sessao.json (base, banco CLIENTE_x)
+node run.js login '{"tarefa":"NMTZ-XXXX","url":"<URL do AT informada pela pessoa>","base":"<base informada pela pessoa>"}'     # grava a sessão da tarefa (base, banco CLIENTE_x)
 ```
 Se retornar `PROBLEMA NO AT DA TAREFA`, parar e reportar (regra 2).
 **Reaproveitar** itens, pessoas e demais cadastros que já existem na base (procurar no banco/tela os que servem ao cenário). Criar cadastro novo só se for realmente necessário (regra 8).
-Antes da primeira emissão de documento fiscal: `python checar_dfe.py` (lê `CONFIGURACAO_DOCUMENTO_FISCAL_ELETRONICO`: NFE/NFCE/CTE/MDFE_AMBIENTE). Só emite se nenhum estiver `PRODUCAO`. Nunca alterar essa configuração.
+Antes da primeira emissão de documento fiscal: `python checar_dfe.py` (lê `CONFIGURACAO_DOCUMENTO_FISCAL_ELETRONICO`: NFE/NFCE/CTE/MDFE_AMBIENTE) ou, em base sem banco liberado, `node run.js checar_dfe_tela '{}'` (lê as abas da tela `/fiscal/configuracao-dfe`). Só emite se nenhum estiver em Produção. **A trava fica dentro do `salvar`**: qualquer passo que salve em rotina fiscal é bloqueado sem essa conferência, inclusive os passos próprios. Nunca alterar essa configuração.
 
 ## Passo 4 — Executar pela tela
 Passos genéricos (valem para qualquer tela):
@@ -106,7 +111,7 @@ Ações de `acoes`: `ac`, `dd`, `texto`, `moeda` (casas 2; desconto unitário 5)
 ### Vídeo só de bug (padrão)
 **Gravar vídeo apenas dos bugs encontrados** — da tarefa **e** fora da tarefa. Casos de teste que passaram **não são gravados**, a menos que a pessoa peça. Ao achar um bug, **reproduzir o passo a passo gravando** (o vídeo é a evidência do bug):
 ```bash
-node gravar.js start bug-da-tarefa-<resumo> NMTZ-XXXX     # ou bug-fora-da-tarefa-<resumo>; SEMPRE passar a tarefa (o .sessao.json é compartilhado)
+node gravar.js start bug-da-tarefa-<resumo> NMTZ-XXXX     # ou bug-fora-da-tarefa-<resumo>; com FILT_QA_TAREFA definida
 node run.js acoes '{...}'                        # passos que reproduzem o bug
 node gravar.js stop                              # gera <pastaTrabalho>/<tarefa>/videos/<nome>.webm + cópia em ~/Videos/<número>/
 ```
@@ -123,8 +128,8 @@ node run.js login '{"tarefa":"NMTZ-XXXX","url":"<URL do AT>","base":"<base infor
 ```
 - Uso: ver se o comportamento estranho do AT **já acontece em produção** (então "já era assim", não regressão da tarefa) ou não (regressão). Registrar no relatório em cada bug: "Produção: igual/diferente".
 - **Bases de teste liberadas em produção** (`producao.basesTeste`): nelas pode tudo **pela tela** (cadastrar, lançar, emitir, cancelar, excluir) sem pedir; **nunca escrita direta no banco de produção**; nunca base de cliente nem base fora da lista.
-- Antes de emitir: DF-e não pode estar em `PRODUCAO` — base com banco liberado (`producao.db.banco`): `python checar_dfe.py --producao`; demais bases: conferir na tela `/fiscal/configuracao-dfe` (abas NF-e/NFC-e/CT-e/MDF-e).
-- O passo `login` só entra na base de `config.producao.empresa`; para outra base de `basesTeste`, fazer login próprio escolhendo a empresa no dropdown.
+- Antes de emitir: DF-e não pode estar em `PRODUCAO` — base com banco liberado (`producao.db.banco`): `python checar_dfe.py --producao`; demais bases: `node run.js checar_dfe_tela '{}'`. Sem isso o `salvar` bloqueia.
+- Login em produção: `node run.js login '{"tarefa":"NMTZ-XXXX","ambiente":"producao"}'` entra na base de `producao.empresa`; para outra base da lista, passar `"base":"<nome exato de producao.basesTeste>"`. Base fora da lista é recusada.
 - Banco de produção somente leitura e só do banco em `producao.db.banco`: `python db.py --producao "select ..."`. O script bloqueia escrita e outros bancos.
 - Na tela de nota em produção, digitar quantidade e valor devagar (Ctrl+A e teclas com intervalo) e escolher o local de estoque **antes** da quantidade — senão o botão Adicionar do item fica desabilitado.
 - Conferir antes se a tarefa já está publicada em produção; se não estiver, produção mostra o comportamento anterior à tarefa.
@@ -182,7 +187,14 @@ Montar `<pastaTrabalho>/<tarefa>/dados.json` (formato no topo de `relatorio.py`:
 ```bash
 python relatorio.py ~/.claude/historico-validacoes/NMTZ-XXXX/dados.json      # PDF em Downloads
 ```
-Parecer **APROVAR** só com todos os casos da tarefa em OK (o script rebaixa se não estiver). Status possíveis: OK, FALHOU, BLOQUEADO, NÃO TESTÁVEL (sempre com motivo).
+Parecer **APROVAR** só com todos os casos da tarefa em OK (o script rebaixa se não estiver). Status possíveis: OK, FALHOU, BLOQUEADO, NÃO TESTÁVEL. No PDF eles aparecem como "Passou", "Reprovou", "Não executado" e "Não testável".
+
+**Escrever para quem não acompanhou o teste**: linguagem simples, sem jargão de banco quando não for preciso.
+- `parecer.texto`: em 2 ou 3 frases, o que funcionou, o que reprovou e o que falta.
+- Cada caso: `origem` (de onde vem a regra: critério, comentário da PO, reprovação anterior, ADICIONADO + motivo), `cenario` (o que foi feito), `esperado` (com a conta) e `obtido`.
+- **Caso FALHOU** — sempre preencher `passos` (lista para reproduzir), `impacto` (o que isso causa para o usuário), `producao` (igual/diferente/não se aplica) e `video` (nome do vídeo do bug). Isso vira o bloco "Por que reprovou".
+- **BLOQUEADO / NÃO TESTÁVEL** — preencher `motivo`.
+- **Problemas** — `escopo` ("da tarefa" / "fora da tarefa"), `gravidade`, `onde`, `passos`, `esperado`, `obtido`, `impacto`, `producao`, `video`.
 Responder ao usuário com o resumo: parecer, o que falhou (com número/nota e conta), **todos os bugs encontrados — inclusive os fora da tarefa** —, pontos para a PO e o caminho do PDF.
 
 ## Passo 7 — Aprendizado e encerramento

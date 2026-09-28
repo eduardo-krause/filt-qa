@@ -12,7 +12,7 @@ const lib = require('./lib/helpers');
   const args = process.argv[3] ? JSON.parse(process.argv[3]) : {};
   let arq = path.join(__dirname, 'steps', nome.endsWith('.js') ? nome : nome + '.js');
   if (!fs.existsSync(arq)) arq = path.resolve(nome);
-  const b = await chromium.connectOverCDP(`http://127.0.0.1:${cfg.playwright.cdpPort}`);
+  const b = await chromium.connectOverCDP(`http://127.0.0.1:${cfg.cdpPort}`);
   const ctx = b.contexts()[0];
   const p = ctx.pages()[0] || (await ctx.newPage());
   await p.setViewportSize({ width: 1600, height: 900 });

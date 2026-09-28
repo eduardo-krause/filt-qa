@@ -1,5 +1,5 @@
 ﻿# Agenda a atualização semanal do plugin filt-qa nesta máquina (rodar UMA vez, no PowerShell do próprio usuário).
-# uso:  powershell -ExecutionPolicy Bypass -File agendar-atualizacao-semanal.ps1
+# Roda sozinho na primeira execução do skill (configurar.py). Manual: powershell -ExecutionPolicy Bypass -File agendar-atualizacao-semanal.ps1
 # Toda segunda-feira às 08:30 (ou no próximo login, se o computador estiver desligado) roda:
 #   claude plugin marketplace update filt-qa
 #   claude plugin update filt-qa@filt-qa
