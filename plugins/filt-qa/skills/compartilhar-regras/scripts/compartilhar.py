@@ -64,6 +64,20 @@ def login():
     return re.sub(r'[^a-zA-Z0-9-]', '', out or getpass.getuser()).lower() or 'colega'
 
 
+def identidade():
+    """Garante nome/e-mail do git só nesta cópia (sem mexer no global): usa o login do GitHub (e-mail noreply)."""
+    if git('config', 'user.name', checar=False) and git('config', 'user.email', checar=False):
+        return
+    out, _ = gh('api', 'user', '-q', '(.name // .login) + "|" + (.id|tostring) + "|" + .login')
+    if out and out.count('|') == 2:
+        nome, uid, lg = out.split('|')
+        email = f'{uid}+{lg}@users.noreply.github.com'
+    else:
+        nome, email = getpass.getuser(), f'{getpass.getuser()}@users.noreply.github.com'
+    git('config', 'user.name', nome)
+    git('config', 'user.email', email)
+
+
 def valores_pessoais():
     """Strings do config.json da pessoa (credenciais, hosts, bases) — não podem aparecer no que vai para o PR."""
     try:
@@ -167,6 +181,7 @@ def enviar(titulo, corpo_arq):
     branch = git('branch', '--show-current')
     if not branch.startswith('regras/'):
         sai({'ok': False, 'erro': f'branch inesperado "{branch}" — rode preparar primeiro'})
+    identidade()
     git('commit', '-q', '-m', titulo)
     push = subprocess.run(['git', 'push', '-q', '-u', 'origin', branch], cwd=PASTA, capture_output=True, text=True)
     if push.returncode == 0:
