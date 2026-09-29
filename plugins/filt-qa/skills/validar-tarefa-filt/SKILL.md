@@ -1,12 +1,12 @@
 ---
-name: validar-tarefa
-description: Valida uma tarefa do Jira (NMTZ-XXXX) de ponta a ponta no ERP Filt/Nimitz — lê a tarefa e o Confluence, monta o plano com TODOS os casos de teste, executa pela tela no AT da própria tarefa, confere no banco e gera o PDF com parecer. Só roda quando a pessoa digita /validar-tarefa.
+name: validar-tarefa-filt
+description: Valida uma tarefa do Jira (NMTZ-XXXX) de ponta a ponta no ERP Filt/Nimitz — lê a tarefa e o Confluence, monta o plano com TODOS os casos de teste, executa pela tela no AT da própria tarefa, confere no banco e gera o PDF com parecer. Só roda quando a pessoa digita /validar-tarefa-filt.
 disable-model-invocation: true
 ---
 
 # Validar tarefa do Filt
 
-Scripts em `~/.claude/skills/validar-tarefa/scripts` (rodar com Bash a partir dessa pasta).
+Scripts na pasta `scripts/` deste skill (rodar com Bash a partir dela).
 
 ## Passo inicial — Preparar a máquina e os dados da pessoa (primeira vez)
 A pessoa só instalou o plugin; **todo o resto é feito aqui, sem pedir que ela rode comando**. Antes de qualquer validação:

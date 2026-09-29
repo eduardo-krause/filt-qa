@@ -6,8 +6,8 @@
     {
       "name": "filt-qa",
       "source": "./plugins/filt-qa",
-      "description": "Validação de tarefas NMTZ no ERP Filt (skill validar-tarefa) e regras do sistema (skill regras-sistema-filt)",
-      "version": "1.0.3"
+      "description": "Validação de tarefas NMTZ no ERP Filt (skill validar-tarefa-filt) e regras do sistema (skill regras-sistema-filt)",
+      "version": "1.0.4"
     }
   ]
 }

@@ -28,9 +28,9 @@ Pronto. Não precisa instalar mais nada. Funciona no **Windows**, no **Linux** e
 
 ## Como usar
 
-No Claude Code, digite **`/validar-tarefa`** e aperte Enter. O validador pergunta qual é a tarefa, o endereço do ambiente de teste (AT) e a base, e começa a partir daí.
+No Claude Code, digite **`/validar-tarefa-filt`** e aperte Enter. O validador pergunta qual é a tarefa, o endereço do ambiente de teste (AT) e a base, e começa a partir daí.
 
-O validador só entra em ação quando você digita `/validar-tarefa`. Se escrever só "valida a tarefa...", ele não é acionado.
+O validador só entra em ação quando você digita `/validar-tarefa-filt`. Se escrever só "valida a tarefa...", ele não é acionado.
 
 **Na primeira vez**, o validador prepara o seu computador sozinho (instala o que falta e deixa a atualização automática agendada) e pergunta os **seus** dados de acesso: login do ERP e acesso ao banco. Esses dados ficam guardados só no seu computador e nunca são compartilhados.
 
