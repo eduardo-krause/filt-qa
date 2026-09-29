@@ -1,0 +1,31 @@
+# Como compartilhar regras do sistema
+
+O validador fica melhor a cada regra que alguém da equipe confirma. Qualquer pessoa pode mandar regras; o mantenedor revisa e publica.
+
+## Como mandar
+1. Durante as validações, o validador anota o que você confirmou em `~/.claude/filt-qa/fluxos-novos.md`. Quando você corrige o validador ("isso não é bug", "deve aparecer sim"), isso também é uma regra.
+2. Quando quiser (sugestão: no fim da validação), digite **`/compartilhar-regras`** no Claude Code.
+3. O validador mostra a lista do que vai mandar. Confira e dê o ok.
+4. Ele abre um **Pull Request** no GitHub com as regras e devolve o link. Não precisa saber git.
+
+Se você ainda não tem o GitHub CLI com login (`gh auth login` e `gh auth setup-git`, veja o README), o validador devolve um link de *issue* já preenchida: é só abrir e clicar em enviar.
+
+## O que é uma boa regra
+- **Confirmada**: você viu funcionando na tela e, se for o caso, no banco. Dúvida não é regra; fica no relatório.
+- **Genérica**: vale para qualquer base. Escreva "item sem controle de lote", não "o item 30 da base do fulano".
+- **Curta e exata**: rota, id do campo, mensagem copiada da tela, tabela/coluna.
+
+Dois tipos:
+
+| Tipo | Exemplo | Vai para |
+|---|---|---|
+| **Fato do sistema** | "Cadastro de item: o campo GTIN recusa dígito verificador inválido; o Diverso aceita qualquer texto." | `regras-sistema-filt` |
+| **Critério de julgamento** | "Lote vencido com saldo deve aparecer na seleção; usar ou não é decisão do cliente — não reprovar." | `validar-tarefa-filt` (Critérios de julgamento) |
+
+## O que nunca vai
+Id de tarefa (NMTZ), nome ou número de base/banco, CPF, CNPJ, e-mail, senha, endereço de servidor, nome de pessoa ou de empresa cliente. O `/compartilhar-regras` confere isso antes de enviar e bloqueia se achar.
+
+## O que acontece depois
+- **Sexta:** o mantenedor revisa os PRs (aprova, ajusta ou recusa) e junta tudo.
+- A publicação semanal sobe a nova versão; **na segunda** todos recebem pela atualização automática.
+- Se a sua regra contradiz uma que já existe, ela vai marcada como **CONFLITO** e o mantenedor decide qual fica.

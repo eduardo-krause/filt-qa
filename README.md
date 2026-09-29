@@ -36,6 +36,10 @@ O validador só entra em ação quando você digita `/validar-tarefa-filt`. Se e
 
 Depois disso é só pedir as validações. As atualizações do validador chegam sozinhas toda semana.
 
+## Compartilhar o que você aprendeu
+
+Confirmou uma regra do sistema ou corrigiu o validador numa validação? Digite **`/compartilhar-regras`**. Ele junta o que você confirmou e abre um Pull Request para o mantenedor revisar (as revisões são às sextas). Detalhes em [CONTRIBUINDO.md](CONTRIBUINDO.md).
+
 ## Dúvidas ou sugestões
 
 Fale com o responsável pelo validador.

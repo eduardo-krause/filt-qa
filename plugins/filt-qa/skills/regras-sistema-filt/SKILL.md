@@ -18,4 +18,4 @@ Carregue só a referência da rotina que precisa:
 | `referencias/certificado-digital.md` | Onde fica a configuração real de certificado |
 
 ## Quem pode alterar
-Estas referências são **só leitura** para quem usa o plugin. Fluxo novo confirmado numa validação: anotar em `~/.claude/filt-qa/fluxos-novos.md` e repassar ao mantenedor do plugin, que revisa e publica a nova versão.
+Estas referências são **só leitura** no plugin instalado. Fluxo novo confirmado numa validação: anotar em `~/.claude/filt-qa/fluxos-novos.md`; a pessoa envia com **`/compartilhar-regras`** (abre um Pull Request) e o mantenedor revisa e publica.
