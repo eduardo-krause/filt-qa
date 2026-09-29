@@ -8,24 +8,17 @@ disable-model-invocation: true
 
 Scripts na pasta `scripts/` deste skill (rodar com Bash a partir dela).
 
-## Passo inicial — Preparar a máquina e os dados da pessoa (primeira vez)
-A pessoa só instalou o plugin; **todo o resto é feito aqui, sem pedir que ela rode comando**. Antes de qualquer validação:
-1. Rodar `python configurar.py` (na pasta `scripts` do skill; **no Linux/WSL use `python3`** em todos os comandos Python deste skill). Ele instala o que falta (bibliotecas Python, Playwright, navegador, ffmpeg), descobre os caminhos, cria `~/.claude/filt-qa/config.json` e agenda a atualização semanal do plugin. Devolve um JSON com `feito`, `faltando_programas`, `avisos` e `config.faltando`.
-2. Se vier `faltando_programas` (Node.js ou Git):
-   - **Windows:** avisar em uma frase ("vou instalar o Node.js, que o validador usa") e instalar com o comando `winget` informado.
-   - **Linux/WSL:** os comandos vêm em `precisa_sudo` e pedem a senha da pessoa, então **eu não rodo**: mostro o comando pronto e peço que ela cole no Claude Code com `!` na frente (ex.: `! sudo apt-get install -y git`). Uma linha por vez, explicando para que serve.
-   Depois rodar `configurar.py` de novo. `precisa_sudo` também pode trazer o `install-deps` do navegador (bibliotecas de sistema que o Chromium precisa no Linux).
-3. Se vier `avisos`: resolver (ex.: repetir a instalação do navegador). Se não conseguir, explicar em linguagem simples o que falhou.
-4. **Pedir na conversa só os dados pessoais que faltam** (`config.faltando` e, se fizer sentido, `opcionais_faltando`), em uma mensagem só, dizendo para que serve cada um:
-   - login do ERP: CPF e senha do usuário **principal** (e do **secundário**, se a pessoa for validar permissões);
-   - banco de homologação: host, porta, usuário e senha;
-   - opcionais: conta do Figma, **bases de teste dela** em produção (nomes exatos do login) e acesso somente leitura ao banco de produção.
-5. Gravar as respostas **somente** em `~/.claude/filt-qa/config.json` e rodar `python checar_config.py` até `ok: true`. Confirmar para a pessoa, em linguagem simples, que está tudo pronto, sem repetir nenhuma senha.
+## Referências (ler só quando precisar)
+Ficam em `referencias/` na pasta deste skill. **Não carregar de antemão**; ler o arquivo quando a situação aparecer:
+| Arquivo | Quando ler |
+|---|---|
+| `primeira-vez.md` | `python checar_config.py` não deu `ok: true` (máquina ou dados da pessoa ainda não preparados) |
+| `layout-e-design-system.md` | a tarefa cria ou altera tela/componente (Figma, Design System, caixa dos textos, resoluções) |
+| `producao.md` | precisa comparar um bug/alerta com produção (regra 6) |
+| `relatorio.md` | Passo 6, ao montar o `dados.json` e gerar o PDF |
 
-**Regras dos dados pessoais:**
-- Cada pessoa usa **as próprias** credenciais. Nunca reaproveitar dados de outra pessoa, nem pegar de outro config, memória ou histórico.
-- **Nunca** escrever CPF, senha, host ou usuário de banco no plugin, no repositório, na memória, no relatório ou em mensagem de commit. Na resposta, não repetir a senha informada: confirmar só que foi salva.
-- Se a pessoa não tiver algum acesso (ex.: banco de produção), deixar o campo vazio. A parte que depende dele fica NÃO TESTÁVEL, com o motivo.
+## Passo inicial — Conferir a preparação
+Rodar `python checar_config.py` (na pasta `scripts`; no Linux/WSL, `python3`). Se der `ok: true`, seguir para o Passo 0. Se não, ler `referencias/primeira-vez.md` e preparar a máquina e os dados da pessoa antes de tudo.
 
 ## Sessão por tarefa (sempre)
 Comece **todo** comando com a variável da tarefa: `export FILT_QA_TAREFA=NMTZ-XXXX && node run.js ...` (ou `FILT_QA_TAREFA=NMTZ-XXXX python db.py ...`).
@@ -48,20 +41,17 @@ Se a URL do AT citar outra demanda (número `nmtz-` diferente da tarefa), não u
 4. **Acesso total dentro do sistema no AT da tarefa** (cadastrar, lançar, emitir, cancelar, excluir) — não precisa pedir a cada ação. **Emitir documento fiscal é permitido**; o único impedimento é a configuração de DF-e estar com ambiente **PRODUÇÃO** (as bases são backups de clientes — emitir em produção gera documento real). Antes de emitir, rodar `python checar_dfe.py` (ou `--producao`): se qualquer NF-e/NFC-e/CT-e/MDF-e estiver `PRODUCAO`, **não emitir** e avisar o usuário. **Nunca alterar** a configuração de DF-e. O `acoes` bloqueia salvar em rotina fiscal sem essa conferência, e o `salvar` alerta se o modal de transmissão mostrar Produção. Escrita direta no banco só em último caso e com o usuário sabendo.
 5. **Nunca adicionar nada na tarefa do Jira** (nem comentário, anexo, edição, transição de status ou worklog). O Jira é só leitura. Publicar no Confluence só com confirmação do usuário.
 6. **Todo bug encontrado deve ser reportado ao usuário, mesmo que não seja da tarefa testada** (ex.: comportamento errado em outra rotina percebido durante o teste). No relatório, marcar o escopo: "da tarefa" ou "fora da tarefa".
-   **Todo alerta/bug e todo ponto para a PO que não dependa do que a tarefa criou deve ser reproduzido em produção** (bases de teste liberadas — ver "Comparar com produção"; pela tela, nunca escrita direta no banco) e registrado como "Produção: igual" ou "Produção: diferente". Se **acontece em homologação e não em produção**, tratar como **possível regressão da tarefa** (reclassificar para "da tarefa" e apontar para correção). Antes, conferir se a própria tarefa já está publicada em produção (ex.: rótulo novo da tela) — se não estiver, deixar claro que produção mostra o comportamento anterior à tarefa.
+   **Todo alerta/bug e todo ponto para a PO que não dependa do que a tarefa criou deve ser reproduzido em produção** (bases de teste liberadas — ver `referencias/producao.md`; pela tela, nunca escrita direta no banco) e registrado como "Produção: igual" ou "Produção: diferente". Se **acontece em homologação e não em produção**, tratar como **possível regressão da tarefa** (reclassificar para "da tarefa" e apontar para correção). Antes, conferir se a própria tarefa já está publicada em produção (ex.: rótulo novo da tela) — se não estiver, deixar claro que produção mostra o comportamento anterior à tarefa.
 7. **Erro grotesco que trava os testes → parar e reportar na hora.** Se a funcionalidade principal nem funciona (tela não abre, erro ao salvar, fluxo básico quebrado, dado totalmente errado), não continuar os demais casos: reportar imediatamente com evidência (print, passo, mensagem) e parecer NÃO APROVAR. Os casos não executados ficam BLOQUEADO.
 8. **Sempre priorizar o que já existe na base** (itens, pessoas, naturezas, notas, pedidos etc.): antes de qualquer cadastro, procurar na base algo que sirva ao cenário. **Criar só em último caso**, quando não houver mesmo como testar com o existente (ex.: item sem histórico para conta exata de custo/médio) — e dizer no plano por que foi preciso.
-9. **Front-end segue o protótipo do Figma e o Design System** (ver seção "Validação de layout"). **Só reprovar por front se a tela/componente for da tarefa testada.** Divergência de layout em tela que não é da tarefa → reportar como "fora da tarefa", sem reprovar. Se o próprio protótipo parecer errado (contradiz o Design System, a regra de negócio ou outra tela), não reprovar o dev por seguir o protótipo: apontar a inconsistência do protótipo para o usuário decidir.
+9. **Front-end segue o protótipo do Figma e o Design System** (ver `referencias/layout-e-design-system.md`). **Só reprovar por front se a tela/componente for da tarefa testada.** Divergência de layout em tela que não é da tarefa → reportar como "fora da tarefa", sem reprovar. Se o próprio protótipo parecer errado (contradiz o Design System, a regra de negócio ou outra tela), não reprovar o dev por seguir o protótipo: apontar a inconsistência do protótipo para o usuário decidir.
 
 ## Critérios de julgamento (o que é e o que não é bug)
 - **Leitura sem pedir:** ler arquivos, buscar, consultar banco (homologação ou produção, só leitura) e explorar a tela não precisa de confirmação. Editar código/arquivo fora do fluxo de validação precisa.
 - **Estado intermediário não é bug:** se atrás de um aviso/diálogo a tela mostra um estado provisório, mas o resultado final fica certo (Cancelar volta, Continuar aplica), não reportar. Só reportar se causar efeito real (gravar, imprimir, perder dado).
 - **Cancelar só limpa a tela:** em tela de processo, Cancelar limpa o que foi preenchido (com confirmação quando há dados) e não navega para outra rotina; com a tela vazia, não fazer nada é correto. Se o critério pedir "voltar para a rotina anterior", registrar como ponto para a PO, não como falha.
 - **Permissão se valida pela tela:** sem o botão/menu o usuário não aciona; rota direta caindo em `/401` é o esperado. API aceitar chamada direta sem permissão não é reprovação.
-- **Hyperlinks dos campos:** testar sempre **preenchido** (abre o cadastro do registro, `/rota/form?id=<id>`) e **vazio** (abre a listagem). Conferir o `href` e a nova aba.
-- **Caixa de texto (Title/Sentence case) reprova mesmo igual ao protótipo:** título de página e menu em Title Case (palavras de ligação minúsculas); todo o resto em Sentence case. Conferir **todos** os textos da tela da tarefa (título, rótulos, placeholders, cabeçalhos de coluna, botões).
-- **Campo que não se aplica tem que parecer desabilitado** (fundo cinza do DS), não basta a classe `p-disabled`. Comparar lado a lado registros com e sem o dado.
-- **Layout só em resoluções reais de desktop:** 1200, 1440, 1600 e 1920 de largura. Nunca mobile/tablet. Rolagem lateral que permite chegar em tudo não é bug; só reprovar conteúdo inacessível ou quebrado. O `run.js` volta o viewport a cada chamada — redimensionar, recarregar e medir no mesmo passo.
+- **Hyperlinks, caixa dos textos, campo desabilitado e resoluções de tela:** regras em `referencias/layout-e-design-system.md`.
 
 ## Credenciais de acesso ao sistema
 Cada pessoa tem o **próprio** `~/.claude/filt-qa/config.json` (modelo: `config.example.json` na raiz do plugin; nunca vai para o repositório). Usuários em `erp.usuarios`:
@@ -122,61 +112,17 @@ node gravar.js stop                              # gera <pastaTrabalho>/<tarefa>
 - Se a pessoa pedir vídeo dos casos de teste, voltar ao padrão antigo: um vídeo por cenário, `caso-<n>-<resumo>`.
 - **Pasta de vídeos do usuário:** todo vídeo também vai para `~/Videos/<número da tarefa>/` (só o número; criar se não existir). O `gravar.js stop` já faz a cópia (campo `copia`). A pessoa pode ter os próprios vídeos lá — manter os nomes `bug-...` e nunca sobrescrever arquivo existente. Conferir que a pasta é a da tarefa validada (número da chave NMTZ, não o do AT/épico).
 
-### Comparar com produção (quando houver dúvida se é regressão)
-Produção: `config.json` → `producao.url`. **Só as bases de teste da própria pessoa**, listadas em `producao.basesTeste` (a principal também em `producao.empresa`, usada pelo `login`), mesmos usuários.
-```bash
-node run.js login '{"tarefa":"NMTZ-XXXX","ambiente":"producao"}'
-node run.js abrir '{"rota":"/..."}'  /  node run.js retrato '{}'
-node run.js login '{"tarefa":"NMTZ-XXXX","url":"<URL do AT>","base":"<base informada>"}'   # voltar para o AT
-```
-- Uso: ver se o comportamento estranho do AT **já acontece em produção** (então "já era assim", não regressão da tarefa) ou não (regressão). Registrar no relatório em cada bug: "Produção: igual/diferente".
-- **Bases de teste liberadas em produção** (`producao.basesTeste`): nelas pode tudo **pela tela** (cadastrar, lançar, emitir, cancelar, excluir) sem pedir; **nunca escrita direta no banco de produção**; nunca base de cliente nem base fora da lista.
-- Antes de emitir: DF-e não pode estar em `PRODUCAO` — base com banco liberado (`producao.db.banco`): `python checar_dfe.py --producao`; demais bases: `node run.js checar_dfe_tela '{}'`. Sem isso o `salvar` bloqueia.
-- Login em produção: `node run.js login '{"tarefa":"NMTZ-XXXX","ambiente":"producao"}'` entra na base de `producao.empresa`; para outra base da lista, passar `"base":"<nome exato de producao.basesTeste>"`. Base fora da lista é recusada.
-- Banco de produção somente leitura e só do banco em `producao.db.banco`: `python db.py --producao "select ..."`. O script bloqueia escrita e outros bancos.
-- Na tela de nota em produção, digitar quantidade e valor devagar (Ctrl+A e teclas com intervalo) e escolher o local de estoque **antes** da quantidade — senão o botão Adicionar do item fica desabilitado.
-- Conferir antes se a tarefa já está publicada em produção; se não estiver, produção mostra o comportamento anterior à tarefa.
+### Subagente para tarefas repetitivas
+Para gastar menos, repetições podem ir para um subagente (ferramenta Agent, `model: "sonnet"`), que devolve só o resultado. **Regras:**
+- **Só para trabalho repetitivo:** o mesmo fluxo várias vezes, mudando só os dados (ex.: lançar 6 notas iguais variando valor/quantidade, cadastrar vários itens do mesmo jeito, repetir a mesma consulta para vários registros).
+- **A primeira execução é sempre minha**, na conversa principal: vejo a tela, confirmo o fluxo, ajusto o passo e confiro no banco. Só depois de funcionar comigo eu delego as repetições.
+- O prompt do subagente leva: `FILT_QA_TAREFA`, a pasta dos scripts, o comando/passo exato que funcionou, a lista de dados de cada repetição, **as regras invioláveis 1, 2, 4 e 5** (só o AT da tarefa, parar se o AT der problema, DF-e, nada no Jira) e o que devolver (ex.: número/id do registro, `status` do salvar, valores lidos no banco). Nada de prints nem saídas completas de volta.
+- Ele usa o mesmo navegador da tarefa: **não rodar nada no navegador em paralelo** enquanto ele trabalha.
+- **O julgamento é meu:** confiro no banco o que ele devolveu antes de dar status ao caso. Se ele relatar erro ou algo estranho, reproduzo eu mesmo na conversa principal (e gravo o vídeo, se for bug).
+- **Não delegar:** primeira vez de qualquer fluxo, tela da tarefa sendo validada, layout, investigação de bug, gravação de vídeo, comparação com produção.
 
-### Validação de layout (telas da tarefa)
-- Fonte da verdade: **protótipo do Figma** da tarefa (link na descrição/comentários do Jira ou informado pela pessoa) + **Design System do Figma** (regras em "Regras do Design System" abaixo).
-- Para cada tela/componente alterado pela tarefa: tirar print na mesma resolução e comparar com o frame do protótipo — textos/rótulos, ordem e agrupamento dos campos, componentes usados, cores, tipografia, espaçamentos, estados (vazio, erro, carregando, desabilitado), responsividade quando o protótipo tiver.
-- Sem protótipo para a tela da tarefa → validar só contra o Design System e registrar "sem protótipo".
-- Protótipo inconsistente (contra o Design System, a regra de negócio ou outra tela) → registrar em "Pontos para confirmar com a PO", não como falha do dev.
-- Cada divergência entra como caso no relatório (evidência: print da tela × print do frame).
-
-### Como abrir o Figma (somente leitura — nunca editar)
-- Login: `config.json` → `figma` (conta da equipe Filt). A equipe está em modo **somente visualização**.
-- O Figma **bloqueia navegador headless** (erro 403) — abrir no **Google Chrome instalado**, janela visível (Playwright `channel:'chrome'`, `headless:false`, perfil próprio). Avisar a pessoa que vai aparecer uma janela e para não mexer nela.
-- Fechar modais iniciais ("Continuar", Esc) antes de clicar; trocar página pelo nome no painel "Páginas" (clique com `force`); `Shift+1` = ver tudo, `Shift+2` = zoom na seleção (selecionar a camada no painel "Camadas").
-- Arquivos: **Design System - Filt v1.0.6** `https://www.figma.com/design/iZD8bri5DprcBQ4vAbdESM/`; protótipos por rotina (ex.: Consulta Estoque/Movimentação = `https://www.figma.com/design/NOf0Pv48EN5cCkgKx2ht2Y/`, páginas "Componentes"/"Telas"). O link do protótipo da tarefa costuma estar no Jira.
-- Protótipos podem ter **várias versões da mesma tela** (frames antigos e novos lado a lado) — confirmar qual é a vigente (a mais recente / marcada "Ready for Dev") antes de apontar divergência.
-
-### Regras do Design System (Figma "Design System - Filt v1.0.6")
-**Escrita (Tipografia):**
-- **Title Case** (Cada Palavra Maiúscula) **só nos nomes das rotinas** — no cabeçalho/título da página e no menu (nav bar). Ex.: "Consulta Estoque/Movimentação". **Palavras de ligação ficam minúsculas** (de, da, do, das, dos, e, em, para, com, a, o...): "Configuração de Etiquetas". O critério do Jira às vezes vem em sentence case — para título de página vale esta regra.
-- **Hyperlinks dos campos** (ícone de link ao lado do rótulo / `app-cadastrorapido`): sempre testar **preenchido** → abre o **cadastro do registro selecionado** (`/rota/form?id=<id>`, padrão do sistema, ex.: Matriz/Filial › Grupo Empresarial) e **vazio** → abre a listagem (`/rota?`). Conferir o `href` e a nova aba — "abrir a rotina certa" não basta.
-- **Permissões**: validar pela tela (botão/ícone/menu some; rota direta cai em `/401`). API aceitar chamada direta sem permissão não é reprovação — sem botão o usuário não aciona.
-- **Sentence case** (só a 1ª letra maiúscula) em **todo o resto**: títulos de modais e cards, subtítulos, rótulos, parágrafos, legendas, botões.
-- Fonte **Inter**. Escala: Header 1 Bold 36/44 · Header 2 Bold 24/29 · Header 3 Bold 20/24 · Header 4 Bold 16/19 · Header 5 Bold 14/17 · Header 6 Bold 12/15 · paragraph Regular 14/150% · subtitle Regular 11/120%.
-
-**Cores (tokens):**
-- Marca (verde-limão): brand-100 `#C4F206` · brand-200 `#9DD600` · brand-300 `#8EC200` · brand-400 `#78A300`.
-- Cinzas: gray-300 `#92A9B9` · 400 `#607C90` · 500 `#475C6B` · 600 `#3D4E5C` · 700 `#33414D` · 750 `#2D3943` · 800 `#29343D` · 850 `#252F37` · 900 `#1F272E` · 950 `#181E23` · 1000 `#121619`. Fundo claro das telas `#F4F8FB`.
-- Cores de apoio/feedback por família (red, yellow, mint/verde-água, blue, purple, pink) com escalas 100–1000; feedback: sucesso (mint), erro (red), info (blue), alerta (yellow). Há tokens semânticos (fundo, texto, botão, borda, feedback, gráficos) e tema **claro e escuro**.
-- Estilos globais: texto `heading`/`body`; cores `color-fade-brand`, `color-fade-ia` (roxo, exclusivo do Filt IA+); efeito `elevation`; grades `Filt - Large`/`Filt - Small`.
-
-**Componentes (usar os do DS, com seus estados):**
-- **Botões**: primário (verde marca, texto escuro), secundário (contorno), terciário/texto (sem borda) e perigo (vermelho); estados padrão / hover (tom mais escuro) / pressionado / **desabilitado (esmaecido)**; 3 tamanhos; botões só-ícone nos mesmos estilos.
-- **Cabeçalho da tela (header)**: ícone da rotina + **nome da rotina** (Title Case) à esquerda; à direita botão primário "Novo", botão ícone de **filtro** e menu **⋮**. Na tela de cadastro: seta **←** voltar + nome + badge do código + botão "Salvar" + ⋮.
-- **Accordion** para seções (título em negrito, seta › fechado / ⌄ aberto).
-- **Campos/Inputs**: rótulo acima (com `*` se obrigatório), placeholder; estados padrão / **erro (borda vermelha + mensagem abaixo)** / foco (borda verde) / desabilitado (fundo cinza); tipos texto/número, text-area com contador, dropdown (simples, múltiplo com chips, com busca, com ícone), checkbox, radio, switch, calendário.
-- **Tabelas**: cabeçalho cinza com títulos em negrito e ícone de ordenação ⇅; linhas zebradas; coluna **"Ações"** à direita com ⋮, editar ✎ e excluir 🗑; rodapé com "1 - 9 de 9", paginação ‹‹ ‹ 1 › ›› e "Linhas por página"; legenda de status opcional no rodapé.
-- **Filtro**: painel lateral "Filtro" com ✕, campos empilhados, grupos com subtítulo (ex.: "Período de inclusão"), botões **Limpar** (secundário) e **Filtrar** (primário) no fim.
-- **Feedback**: toast (sucesso verde-água, erro vermelho, info azul, alerta amarelo, com ✕); tooltip escuro; dialog (título + texto + Cancelar/Confirmar); dialog-status (legenda de status); status-fixed (faixa fixa com ícone, texto e "Detalhes"); modal (cabeçalho, corpo, rodapé com Cancelar + ação primária).
-- **Badge**: pílula colorida com texto ("status") ou ponto colorido + texto, nas cores de apoio.
-- **Empty state**: ilustração cinza-azulada + mensagem (ex.: "Realize uma pesquisa para visualizar os itens.").
-- **Menus**: menu lateral só com ícones + top menu (empresa/filial à esquerda; sino de notificações, ajuda e usuário à direita); notificações em painel com "Marcar todas como lidas".
-- Também existem páginas de Ícones, Abas, Etapas (stepper), Upload e Gráficos — consultar quando a tela da tarefa usar.
+### Comparar com produção
+Todo bug/alerta que não dependa do que a tarefa criou é reproduzido em produção (regra 6). Como fazer: `referencias/producao.md`.
 
 ## Passo 5 — Conferir no banco (a cada passo)
 ```bash
@@ -186,19 +132,11 @@ Só o banco do AT da tarefa; bloqueia escrita e outros bancos. Comparar **espera
 Scripts auxiliares de uma tarefa (ex.: simulador de um cálculo) ficam na pasta de trabalho da tarefa, não no skill.
 
 ## Passo 6 — Relatório
-Montar `<pastaTrabalho>/<tarefa>/dados.json` (formato no topo de `relatorio.py`: parecer, como_testado, casos, extras, problemas, pontos_po) e gerar. **O PDF não leva prints** (só gastam tokens e não ajudam): não montar seção de evidências; a evidência de bug é o vídeo, citado na descrição do bug. Prints continuam sendo usados só para eu enxergar a tela durante o teste.
+Ler `referencias/relatorio.md` (formato do `dados.json`, como escrever cada caso e bug) e gerar:
 ```bash
 python relatorio.py ~/.claude/historico-validacoes/NMTZ-XXXX/dados.json      # PDF em Downloads
 ```
-Parecer **APROVAR** só com todos os casos da tarefa em OK (o script rebaixa se não estiver). Status possíveis: OK, FALHOU, BLOQUEADO, NÃO TESTÁVEL. No PDF eles aparecem como "Passou", "Reprovou", "Não executado" e "Não testável".
-
-**Escrever para quem não acompanhou o teste**: linguagem simples, sem jargão de banco quando não for preciso.
-- `parecer.texto`: em 2 ou 3 frases, o que funcionou, o que reprovou e o que falta.
-- Cada caso: `origem` (de onde vem a regra: critério, comentário da PO, reprovação anterior, ADICIONADO + motivo), `cenario` (o que foi feito), `esperado` (com a conta) e `obtido`.
-- **Caso FALHOU** — sempre preencher `passos` (lista para reproduzir), `impacto` (o que isso causa para o usuário), `producao` (igual/diferente/não se aplica) e `video` (nome do vídeo do bug). Isso vira o bloco "Por que reprovou".
-- **BLOQUEADO / NÃO TESTÁVEL** — preencher `motivo`.
-- **Problemas** — `escopo` ("da tarefa" / "fora da tarefa"), `gravidade`, `onde`, `passos`, `esperado`, `obtido`, `impacto`, `producao`, `video`.
-Responder ao usuário com o resumo: parecer, o que falhou (com número/nota e conta), **todos os bugs encontrados — inclusive os fora da tarefa** —, pontos para a PO e o caminho do PDF.
+Parecer **APROVAR** só com todos os casos da tarefa em OK. Responder ao usuário com o resumo: parecer, o que falhou (com número/nota e conta), **todos os bugs encontrados — inclusive os fora da tarefa** —, pontos para a PO e o caminho do PDF.
 
 ## Passo 7 — Aprendizado e encerramento
 - **Fluxos novos confirmados** nesta validação (telas, campos obrigatórios, passos, tabelas): anotar em `~/.claude/filt-qa/fluxos-novos.md` e avisar a pessoa para repassar ao **mantenedor do plugin**, que inclui na skill regras-sistema-filt (as skills do plugin são só leitura para quem usa). Só fluxo **confirmado funcionando**; dúvidas ficam no relatório.
