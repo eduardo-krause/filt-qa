@@ -141,6 +141,7 @@ python relatorio.py ~/.claude/historico-validacoes/NMTZ-XXXX/dados.json      # P
 Parecer **APROVAR** só com todos os casos da tarefa em OK. Responder ao usuário com o resumo: parecer, o que falhou (com número/nota e conta), **todos os bugs encontrados — inclusive os fora da tarefa** —, pontos para a PO e o caminho do PDF.
 
 ## Passo 7 — Aprendizado e encerramento
-- **Fluxos novos confirmados** nesta validação (telas, campos obrigatórios, passos, tabelas): anotar em `~/.claude/filt-qa/fluxos-novos.md` e avisar a pessoa para repassar ao **mantenedor do plugin**, que inclui na skill regras-sistema-filt (as skills do plugin são só leitura para quem usa). Só fluxo **confirmado funcionando**; dúvidas ficam no relatório.
+- **Regras novas desta validação** — anotar em `~/.claude/filt-qa/fluxos-novos.md`, com a data, marcando o tipo de cada linha: `[fato]` (tela, campo, mensagem, tabela, cálculo confirmado funcionando) ou `[critério]` (decisão da pessoa sobre o que é/não é bug ou ponto para a PO — ex.: quando ela corrige o parecer). Escrever genérico, sem id de tarefa, base, CPF ou nome de pessoa. Dúvidas ficam no relatório, não aqui.
+- No fim, **sugerir `/compartilhar-regras`** para enviar essas regras à equipe (abre um Pull Request que o mantenedor revisa). As skills do plugin instalado são só leitura: nunca editar em `~/.claude/plugins/...`.
 - Oferecer publicar o relatório/regras confirmadas no Confluence (só com ok). **Não comentar nem alterar nada no Jira** — o resultado vai para o usuário (resposta + PDF).
 - `node browser.js stop`.
