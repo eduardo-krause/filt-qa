@@ -43,8 +43,12 @@ module.exports = async (p, args, lib, { cfg }) => {
   const u = cfg.erp.usuarios[quem];
   if (!u) throw new Error(`usuário "${quem}" não existe no config.json (use principal ou secundario)`);
   await p.fill('#username', u.cpf); await p.fill('#password', u.senha); await p.keyboard.press('Enter');
-  await lib.esperar(p, 2500);
-  if (!(await p.locator('.p-dropdown').count())) throw problema('login não passou da senha (credencial ou ambiente)');
+  // o dropdown Empresa às vezes demora a aparecer: espera até 15 s antes de concluir que o login falhou
+  await p.locator('.p-dropdown').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+  if (!(await p.locator('.p-dropdown').count())) {
+    if (!/\/login/.test(p.url())) throw problema('o sistema entrou direto, sem mostrar a escolha de empresa — não dá para garantir a base; confirmar com a pessoa se o usuário tem acesso à empresa do AT');
+    throw problema('login não passou da senha (credencial ou ambiente)');
+  }
   await p.click('.p-dropdown'); await lib.esperar(p, 500);
 
   let opt;

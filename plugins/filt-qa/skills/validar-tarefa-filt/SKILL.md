@@ -104,13 +104,14 @@ Ações de `acoes`: `ac`, `dd`, `texto`, `moeda` (casas 2; desconto unitário 5)
 ### Vídeo só de bug (padrão)
 **Gravar vídeo apenas dos bugs encontrados** — da tarefa **e** fora da tarefa. Casos de teste que passaram **não são gravados**, a menos que a pessoa peça. Ao achar um bug, **reproduzir o passo a passo gravando** (o vídeo é a evidência do bug):
 ```bash
-node gravar.js start bug-da-tarefa-<resumo> NMTZ-XXXX     # ou bug-fora-da-tarefa-<resumo>; com FILT_QA_TAREFA definida
+node gravar.js start "reprovação <n>" NMTZ-XXXX     # bug da tarefa; fora da tarefa: bug-fora-da-tarefa-<resumo>; com FILT_QA_TAREFA definida
 node run.js acoes '{...}'                        # passos que reproduzem o bug
 node gravar.js stop                              # gera <pastaTrabalho>/<tarefa>/videos/<nome>.webm + cópia em ~/Videos/<número>/
 ```
-- **Nome do vídeo deixa claro o escopo**: `bug-da-tarefa-<resumo>` ou `bug-fora-da-tarefa-<resumo>` (um vídeo por bug). No relatório, citar o vídeo na descrição do bug e informar a pasta na resposta final. Casos OK usam o valor conferido no banco/tela como evidência (sem print no PDF).
+- **Numeração das reprovações:** seguir a contagem do campo "Motivo Reprovação" do Jira. Reprovação anterior que continua mantém o número dela; as novas continuam a sequência (ex.: Jira tem 01 a 08 → novas são 09, 10...). Um número por bug (mesma causa em vários casos = uma reprovação só).
+- **Nome do vídeo:** bug da tarefa = só `reprovação <n>` (ex.: `reprovação 9.webm`); bug fora da tarefa = `bug-fora-da-tarefa-<resumo>`. No relatório, cada reprovação vira **"Reprovação <nn> - <explicação curta> (caso X)"** no título do problema, e o caso reprovado leva "· Reprovação <nn>" na origem; citar o vídeo e informar a pasta na resposta final. Casos OK usam o valor conferido no banco/tela como evidência (sem print no PDF).
 - Se a pessoa pedir vídeo dos casos de teste, voltar ao padrão antigo: um vídeo por cenário, `caso-<n>-<resumo>`.
-- **Pasta de vídeos do usuário:** todo vídeo também vai para `~/Videos/<número da tarefa>/` (só o número; criar se não existir). O `gravar.js stop` já faz a cópia (campo `copia`). A pessoa pode ter os próprios vídeos lá — manter os nomes `bug-...` e nunca sobrescrever arquivo existente. Conferir que a pasta é a da tarefa validada (número da chave NMTZ, não o do AT/épico).
+- **Pasta de vídeos do usuário:** todo vídeo também vai para `~/Videos/<número da tarefa>/` (só o número; criar se não existir). O `gravar.js stop` já faz a cópia (campo `copia`). A pessoa pode ter os próprios vídeos lá (ex.: "bug 2.mp4", "correção 2.mp4") — conferir a pasta antes e nunca sobrescrever arquivo existente. Conferir que a pasta é a da tarefa validada (número da chave NMTZ, não o do AT/épico).
 
 ### Subagente para tarefas repetitivas
 Para gastar menos, repetições podem ir para um subagente (ferramenta Agent, `model: "sonnet"`), que devolve só o resultado. **Regras:**

@@ -11,5 +11,6 @@ Parecer **APROVAR** só com todos os casos da tarefa em OK (o script rebaixa se 
 - Cada caso: `origem` (de onde vem a regra: critério, comentário da PO, reprovação anterior, ADICIONADO + motivo), `cenario` (o que foi feito), `esperado` (com a conta) e `obtido`.
 - **Caso FALHOU** — sempre preencher `passos` (lista para reproduzir), `impacto` (o que isso causa para o usuário), `producao` (igual/diferente/não se aplica) e `video` (nome do vídeo do bug). Isso vira o bloco "Por que reprovou".
 - **BLOQUEADO / NÃO TESTÁVEL** — preencher `motivo`.
+- **Reprovações da tarefa** — título do problema "Reprovação <nn> - <explicação curta> (caso X)", numeração seguida do "Motivo Reprovação" do Jira, em ordem; vídeo `reprovação <n>.webm`.
 - **Problemas** — `escopo` ("da tarefa" / "fora da tarefa"), `gravidade`, `onde`, `passos`, `esperado`, `obtido`, `impacto`, `producao`, `video`.
 Responder ao usuário com o resumo: parecer, o que falhou (com número/nota e conta), **todos os bugs encontrados — inclusive os fora da tarefa** —, pontos para a PO e o caminho do PDF.
