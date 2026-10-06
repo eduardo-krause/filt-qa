@@ -80,7 +80,8 @@ def reprovados(casos):
     for c in casos:
         if c.get('status') != 'FALHOU':
             continue
-        blocos.append(f"""<div class="rep"><h3>Caso {esc(c.get('id'))} — {esc(c.get('cenario'))}</h3>
+        n = len(blocos) + 1  # numeração 4.1, 4.2… para a pessoa apontar o item
+        blocos.append(f"""<div class="rep"><h3>4.{n} · Caso {esc(c.get('id'))} — {esc(c.get('cenario'))}</h3>
 {campo('Regra (origem):', c.get('origem'))}
 {campo('O que era esperado:', c.get('esperado'))}
 {campo('O que aconteceu:', c.get('obtido'))}
@@ -95,7 +96,7 @@ def nao_executados(casos):
              for c in casos if c.get('status') in ('BLOQUEADO', 'NÃO TESTÁVEL')]
     return f'<ul>{"".join(itens)}</ul>' if itens else ''
 
-def problema(p):
+def problema(p, n=None):
     esc_ = (p.get('escopo') or 'da tarefa').lower()
     tag = '<span class="bd" style="background:#c0392b">Da tarefa</span>' if 'fora' not in esc_ else '<span class="bd" style="background:#607C90">Fora da tarefa</span>'
     grav = f' <span class="grav">Gravidade: {esc(p.get("gravidade"))}</span>' if p.get('gravidade') else ''
@@ -103,7 +104,8 @@ def problema(p):
              + campo('Obtido:', p.get('obtido')) + campo('Impacto:', p.get('impacto')) + campo('Produção:', p.get('producao'))
              + campo('Vídeo:', p.get('video')))
     desc = f'<div class="desc">{p.get("descricao")}</div>' if p.get('descricao') else ''
-    return f'<div class="bug"><h3>{tag} {esc(p.get("titulo"))}{grav}</h3>{corpo}{desc}</div>'
+    num = f'5.{n} · ' if n else ''
+    return f'<div class="bug"><h3>{num}{tag} {esc(p.get("titulo"))}{grav}</h3>{corpo}{desc}</div>'
 
 CSS = """
 @page{size:A4;margin:14mm 12mm}
@@ -146,8 +148,8 @@ def main():
     probs = dados.get('problemas', [])
     da_tarefa = [p for p in probs if 'fora' not in (p.get('escopo') or '').lower()]
     fora = [p for p in probs if 'fora' in (p.get('escopo') or '').lower()]
-    probs_html = ''.join(problema(p) for p in da_tarefa + fora) or '<p class="vazio">Nenhum problema encontrado.</p>'
-    po = ''.join(f'<div class="obs">{x}</div>' for x in dados.get('pontos_po', [])) or '<p class="vazio">Nenhum.</p>'
+    probs_html = ''.join(problema(p, i) for i, p in enumerate(da_tarefa + fora, 1)) or '<p class="vazio">Nenhum problema encontrado.</p>'
+    po = ''.join(f'<div class="obs"><b>6.{i}</b> · {x}</div>' for i, x in enumerate(dados.get('pontos_po', []), 1)) or '<p class="vazio">Nenhum.</p>'
     ne = nao_executados(todos)
     H = f"""<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>{esc(dados['tarefa'])} - Relatório de Testes</title><style>{CSS}</style></head><body>
 <h1>{esc(dados['tarefa'])} — Relatório de Testes</h1>

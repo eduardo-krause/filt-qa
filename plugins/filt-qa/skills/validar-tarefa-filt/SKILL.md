@@ -42,7 +42,7 @@ Se a URL do AT citar outra demanda (número `nmtz-` diferente da tarefa), não u
 5. **Nunca adicionar nada na tarefa do Jira** (nem comentário, anexo, edição, transição de status ou worklog). O Jira é só leitura. Publicar no Confluence só com confirmação do usuário.
 6. **Todo bug encontrado deve ser reportado ao usuário, mesmo que não seja da tarefa testada** (ex.: comportamento errado em outra rotina percebido durante o teste). No relatório, marcar o escopo: "da tarefa" ou "fora da tarefa".
    **Todo alerta/bug e todo ponto para a PO que não dependa do que a tarefa criou deve ser reproduzido em produção** (bases de teste liberadas — ver `referencias/producao.md`; pela tela, nunca escrita direta no banco) e registrado como "Produção: igual" ou "Produção: diferente". Se **acontece em homologação e não em produção**, tratar como **possível regressão da tarefa** (reclassificar para "da tarefa" e apontar para correção). Antes, conferir se a própria tarefa já está publicada em produção (ex.: rótulo novo da tela) — se não estiver, deixar claro que produção mostra o comportamento anterior à tarefa.
-7. **Erro grotesco que trava os testes → parar e reportar na hora.** Se a funcionalidade principal nem funciona (tela não abre, erro ao salvar, fluxo básico quebrado, dado totalmente errado), não continuar os demais casos: reportar imediatamente com evidência (print, passo, mensagem) e parecer NÃO APROVAR. Os casos não executados ficam BLOQUEADO.
+7. **Erro grotesco que trava os testes → parar e reportar na hora.** Se a funcionalidade principal nem funciona (tela não abre, erro ao salvar, fluxo básico quebrado, dado totalmente errado), não continuar os demais casos: reportar imediatamente com evidência (passo, mensagem, valores da tela/banco) e parecer NÃO APROVAR. Os casos não executados ficam BLOQUEADO.
 8. **Sempre priorizar o que já existe na base** (itens, pessoas, naturezas, notas, pedidos etc.): antes de qualquer cadastro, procurar na base algo que sirva ao cenário. **Criar só em último caso**, quando não houver mesmo como testar com o existente (ex.: item sem histórico para conta exata de custo/médio) — e dizer no plano por que foi preciso.
 9. **Front-end segue o protótipo do Figma e o Design System** (ver `referencias/layout-e-design-system.md`). **Só reprovar por front se a tela/componente for da tarefa testada.** Divergência de layout em tela que não é da tarefa → reportar como "fora da tarefa", sem reprovar. Se o próprio protótipo parecer errado (contradiz o Design System, a regra de negócio ou outra tela), não reprovar o dev por seguir o protótipo: apontar a inconsistência do protótipo para o usuário decidir.
 
@@ -94,26 +94,45 @@ Antes da primeira emissão de documento fiscal: `python checar_dfe.py` (lê `CON
 Passos genéricos (valem para qualquer tela):
 ```bash
 node run.js abrir   '{"rota":"/nota/nota-fiscal","novo":true}'        # rotas: menus-by-user / regras-sistema-filt
-node run.js retrato '{"nome":"antes-salvar"}'                           # campos+valores, botões, diálogos, obrigatórios, tabelas, print
-node run.js acoes   '{"acoes":[{"ac":["Natureza de Operação","COMPRA DE MERCADORIA"]},{"moeda":["Valor Unitário",100]},{"salvar":true}],"print":"nota1"}'
+node run.js retrato '{}'                                               # campos+valores, botões, diálogos, obrigatórios, tabelas (texto)
+node run.js acoes   '{"acoes":[{"ac":["Natureza de Operação","COMPRA DE MERCADORIA"]},{"moeda":["Valor Unitário",100]},{"salvar":true}]}'
 ```
 Ações de `acoes`: `ac`, `dd`, `texto`, `moeda` (casas 2; desconto unitário 5), `moedaId`, `clicar`, `clicarXY`, `tecla`, `salvar`, `acerto`, `docRef`, `menu`, `confirmar`, `esperar`, `print` (detalhes no topo de `steps/acoes.js`).
 - Tela desconhecida: `retrato` primeiro, depois agir. Para fluxos longos/repetitivos, escrever um passo próprio `.js` (exporta `async (p, args, lib, ctx)`) e rodar `node run.js caminho/passo.js '{...}'`.
 - `salvar` devolve `status`: `salvo`, `acerto_financeiro` (→ ação `acerto`), `campos_obrigatorios` (lista do que falta).
-- Prints, vídeos e `dados.json` ficam na pasta de trabalho da tarefa: `config.json` → `pastaTrabalho` (padrão `~/.claude/historico-validacoes/<tarefa>/`), **fora do skill**.
-- Passos prontos e reutilizáveis em `scripts/passos/` (nota de entrada/saída, nota com documento referenciado, CT-e, editar/excluir CT-e, menu da nota, cadastro de item, consulta estoque, API com token, `v.py` para conferir médio). Rodar com `node run.js passos/js.js '{"file":"<caminho absoluto do passo>", ...}'`. Script específico de uma tarefa vai para a pasta de trabalho dela, não para o skill.
+- `dados.json` (e prints/vídeos, quando pedidos) ficam na pasta de trabalho da tarefa: `config.json` → `pastaTrabalho` (padrão `~/.claude/historico-validacoes/<tarefa>/`), **fora do skill**.
+- Passos prontos e reutilizáveis em `scripts/passos/` (nota de entrada/saída, nota com documento referenciado, CT-e, editar/excluir CT-e, menu da nota, cadastro de item, consulta estoque, API com token, `v.py` para conferir médio). Rodar com `node run.js passos/js.js '{"file":"<caminho absoluto do passo>", ...}'`. Script específico de uma tarefa vai para a pasta de trabalho dela, não para o skill. **Antes de escrever um passo novo, conferir se já existe um aqui** (os argumentos estão no topo de cada arquivo):
+  | Passo | Para quê |
+  |---|---|
+  | `nota_data.js` | nota pela tela com data de entrada retroativa + acerto (espera o Adicionar habilitar; fecha a confirmação Sefaz sem enviar) |
+  | `duplicata.js` | acerto em Duplicata: forma de parcelamento, vencimentos de cada parcela, concluir |
+  | `compra_futura.js` | compra para recebimento futuro (terceiros) com duplicata |
+  | `nota_terceiro_ref.js` | nota de terceiros com documento referenciado (remessa de compra futura, devolução de terceiros) |
+  | `chave.js` | chave de acesso fictícia com DV válido |
+  | `pedido_compra.js` / `solicitacao_entrega.js` | pedido de compra; solicitação de entrega e aprovação |
+  | `estoque_detalhe.js` / `estoque_lupa.js` | Consulta Estoque/Movimentação: cards do detalhe (olho) e lupas dos saldos pendentes |
+  | `link_nova_aba.js` | clicar num hyperlink e conferir a nova aba |
+  | `pessoa_cnpj.js` | cadastro de Pessoa pelo CNPJ (Receita) |
+  | `exportar_xml.js` / `importacao_xml.js` | exportar XML de nota própria; importar XML real (com vínculo a pedido) até salvar |
+  | `grupo_permissao.js` | ligar/desligar ações de um menu no Grupo de Usuários |
+  | `tela_texto.js` | texto da tela a partir de um marcador (onde um assistente parou), sem imagem |
 
-### Vídeo só de bug (padrão)
-**Gravar vídeo apenas dos bugs encontrados** — da tarefa **e** fora da tarefa. Casos de teste que passaram **não são gravados**, a menos que a pessoa peça. Ao achar um bug, **reproduzir o passo a passo gravando** (o vídeo é a evidência do bug):
+### Sem vídeo e sem print (padrão)
+**Não gravar vídeo nem tirar print**, nem de bug, a menos que a pessoa peça (gastam muitos tokens). Os scripts já não tiram print sozinhos: `retrato`, `abrir`, `acoes` e os `passos/` só salvam imagem quando recebem `print`/`nome`. Para enxergar a tela, usar a saída em texto do `retrato` (campos, botões, diálogos, toasts, tabelas). A evidência de bug é o passo a passo, a mensagem exata e os valores da tela/banco.
+- **Olhar a tela em imagem (para mim, não como evidência)** só quando o texto não basta — senão a qualidade cai:
+  - **layout/front de tela da tarefa** (posição, alinhamento, sobreposição, campo vazio × "—", resoluções): sempre conferir em imagem;
+  - **ação que falhou ou tela que não reagiu sem explicação no texto** (carregando sem fim, modal/tutorial por cima, painel de obrigatórios cobrindo botão, acordeão fechado): uma imagem antes de tentar de novo;
+  - **tela desconhecida** em que o `retrato` não acha o controle (⋮, seta de card, ícone sem texto).
+  Fora disso — conferir valor, data, fornecedor, linhas de lupa, status depois de salvar — usar `retrato`/`passos/tela_texto.js` e o banco; não abrir imagem só "por garantia". O print vai para a pasta de trabalho com `"print":"<nome>"` e não entra no relatório.
+- **Numeração das reprovações:** seguir a contagem do campo "Motivo Reprovação" do Jira. Reprovação anterior que continua mantém o número dela; as novas continuam a sequência (ex.: Jira tem 01 a 08 → novas são 09, 10...). Um número por bug (mesma causa em vários casos = uma reprovação só). No relatório, cada reprovação vira **"Reprovação <nn> - <explicação curta> (caso X)"** no título do problema, e o caso reprovado leva "· Reprovação <nn>" na origem.
+- **Se a pessoa pedir vídeo** (de um bug ou dos casos), gravar só o que ela pediu:
 ```bash
-node gravar.js start "reprovação <n>" NMTZ-XXXX     # bug da tarefa; fora da tarefa: bug-fora-da-tarefa-<resumo>; com FILT_QA_TAREFA definida
-node run.js acoes '{...}'                        # passos que reproduzem o bug
+node gravar.js start "reprovação <n>" NMTZ-XXXX     # bug da tarefa; fora da tarefa: bug-fora-da-tarefa-<resumo>; caso: caso-<n>-<resumo>
+node run.js acoes '{...}'                        # passos que reproduzem
 node gravar.js stop                              # gera <pastaTrabalho>/<tarefa>/videos/<nome>.webm + cópia em ~/Videos/<número>/
 ```
-- **Numeração das reprovações:** seguir a contagem do campo "Motivo Reprovação" do Jira. Reprovação anterior que continua mantém o número dela; as novas continuam a sequência (ex.: Jira tem 01 a 08 → novas são 09, 10...). Um número por bug (mesma causa em vários casos = uma reprovação só).
-- **Nome do vídeo:** bug da tarefa = só `reprovação <n>` (ex.: `reprovação 9.webm`); bug fora da tarefa = `bug-fora-da-tarefa-<resumo>`. No relatório, cada reprovação vira **"Reprovação <nn> - <explicação curta> (caso X)"** no título do problema, e o caso reprovado leva "· Reprovação <nn>" na origem; citar o vídeo e informar a pasta na resposta final. Casos OK usam o valor conferido no banco/tela como evidência (sem print no PDF).
-- Se a pessoa pedir vídeo dos casos de teste, voltar ao padrão antigo: um vídeo por cenário, `caso-<n>-<resumo>`.
-- **Pasta de vídeos do usuário:** todo vídeo também vai para `~/Videos/<número da tarefa>/` (só o número; criar se não existir). O `gravar.js stop` já faz a cópia (campo `copia`). A pessoa pode ter os próprios vídeos lá (ex.: "bug 2.mp4", "correção 2.mp4") — conferir a pasta antes e nunca sobrescrever arquivo existente. Conferir que a pasta é a da tarefa validada (número da chave NMTZ, não o do AT/épico).
+  A cópia vai para `~/Videos/<número da tarefa>/` (só o número da chave NMTZ). A pessoa pode ter os próprios vídeos lá — conferir antes e nunca sobrescrever arquivo existente. Citar o vídeo no bug do relatório e informar a pasta na resposta final.
+- **Se a pessoa pedir print**, passar `"print":"<nome>"` (ou `retrato '{"nome":"<nome>"}'`) e só abrir a imagem se for preciso.
 
 ### Subagente para tarefas repetitivas
 Para gastar menos, repetições podem ir para um subagente (ferramenta Agent, `model: "sonnet"`), que devolve só o resultado. **Regras:**
@@ -122,8 +141,8 @@ Para gastar menos, repetições podem ir para um subagente (ferramenta Agent, `m
 - O prompt do subagente leva: `FILT_QA_TAREFA`, a pasta dos scripts, o comando/passo exato que funcionou, a lista de dados de cada repetição, **as regras invioláveis 1, 2, 4 e 5** (só o AT da tarefa, parar se o AT der problema, DF-e, nada no Jira) e o que devolver (ex.: número/id do registro, `status` do salvar, valores lidos no banco). Nada de prints nem saídas completas de volta.
 - **Bug nunca passa pelo subagente:** o prompt manda ele **parar na hora e me devolver** qualquer coisa diferente da primeira execução — erro, aviso, toast ou diálogo inesperado, campo obrigatório novo, tela diferente, valor diferente do esperado (passo o esperado de cada repetição) — **mesmo que pareça fora da tarefa ou pouco importante**. Ele não tenta contornar, não repete e não decide se é bug: devolve o passo em que parou, a mensagem exata e o `retrato` da tela naquele momento. Também devolve o que viu de estranho em outras telas pelo caminho.
 - Ele usa o mesmo navegador da tarefa: **não rodar nada no navegador em paralelo** enquanto ele trabalha.
-- **O julgamento é meu:** confiro no banco o que ele devolveu antes de dar status ao caso. Tudo o que ele relatar eu reproduzo na conversa principal; se for bug, gravo o vídeo e sigo as regras normais (da tarefa/fora da tarefa, comparação com produção, relatório). As repetições que faltaram eu termino eu mesmo ou delego de novo só depois de entender o problema.
-- **Não delegar:** primeira vez de qualquer fluxo, tela da tarefa sendo validada, layout, investigação de bug, gravação de vídeo, comparação com produção.
+- **O julgamento é meu:** confiro no banco o que ele devolveu antes de dar status ao caso. Tudo o que ele relatar eu reproduzo na conversa principal; se for bug, sigo as regras normais (da tarefa/fora da tarefa, comparação com produção, relatório). As repetições que faltaram eu termino eu mesmo ou delego de novo só depois de entender o problema.
+- **Não delegar:** primeira vez de qualquer fluxo, tela da tarefa sendo validada, layout, investigação de bug, gravação de vídeo (quando pedida), comparação com produção.
 
 ### Comparar com produção
 Todo bug/alerta que não dependa do que a tarefa criou é reproduzido em produção (regra 6). Como fazer: `referencias/producao.md`.

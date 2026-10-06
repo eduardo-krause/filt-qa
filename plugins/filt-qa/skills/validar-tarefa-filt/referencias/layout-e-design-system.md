@@ -10,10 +10,10 @@ Ler quando a tarefa cria ou altera tela/componente.
 
 ## Validação de layout (telas da tarefa)
 - Fonte da verdade: **protótipo do Figma** da tarefa (link na descrição/comentários do Jira ou informado pela pessoa) + **Design System do Figma** (regras em "Regras do Design System" abaixo).
-- Para cada tela/componente alterado pela tarefa: tirar print na mesma resolução e comparar com o frame do protótipo — textos/rótulos, ordem e agrupamento dos campos, componentes usados, cores, tipografia, espaçamentos, estados (vazio, erro, carregando, desabilitado), responsividade quando o protótipo tiver.
+- Para cada tela/componente alterado pela tarefa: comparar com o frame do protótipo pela saída em texto do `retrato` (print só se a pessoa pedir) — textos/rótulos, ordem e agrupamento dos campos, componentes usados, cores, tipografia, espaçamentos, estados (vazio, erro, carregando, desabilitado), responsividade quando o protótipo tiver.
 - Sem protótipo para a tela da tarefa → validar só contra o Design System e registrar "sem protótipo".
 - Protótipo inconsistente (contra o Design System, a regra de negócio ou outra tela) → registrar em "Pontos para confirmar com a PO", não como falha do dev.
-- Cada divergência entra como caso no relatório (evidência: print da tela × print do frame).
+- Cada divergência entra como caso no relatório (evidência: o que a tela mostra × o que o frame pede).
 
 ## Como abrir o Figma (somente leitura — nunca editar)
 - Login: `config.json` → `figma` (conta da equipe Filt). A equipe está em modo **somente visualização**.

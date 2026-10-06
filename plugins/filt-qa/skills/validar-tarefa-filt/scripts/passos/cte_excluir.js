@@ -8,6 +8,6 @@ module.exports = async (p, lib, a) => {
   const d = await lib.dialogos(p);
   const conf = p.locator('.p-dialog:visible button, .p-confirm-dialog button').filter({ hasText: /Excluir|Confirmar|Sim/ });
   await conf.last().click(); await lib.esperar(p, 5000);
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-excluido.png`) });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-excluido.png`) });
   return { dialogo: d, toasts: await lib.toasts(p), linhas: (await p.locator('tbody tr').allInnerTexts()).slice(0, 3).map(s => s.replace(/\s+/g, ' ')) };
 };

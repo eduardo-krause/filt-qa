@@ -184,7 +184,7 @@ async function menu(p, acao) {
   return { itens, dialogos: await dialogos(p) };
 }
 
-// Retrato da tela: labels+valores, botões, diálogos, toasts, obrigatórios, tabelas e print.
+// Retrato da tela: labels+valores, botões, diálogos, toasts, obrigatórios e tabelas. Print só se vier nome (a pessoa pediu).
 async function retrato(p, nome) {
   const campos = await p.$$eval('label', (a) => a.filter((x) => x.offsetParent).map((l) => {
     let c = l.parentElement; for (let i = 0; i < 4 && c && !c.querySelector('input,textarea,.p-dropdown-label'); i++) c = c.parentElement;
@@ -193,8 +193,8 @@ async function retrato(p, nome) {
   }));
   const botoes = await p.$$eval('button', (a) => [...new Set(a.filter((x) => x.offsetParent).map((x) => x.innerText.trim()).filter(Boolean))]);
   const tabelas = await p.$$eval('table', (a) => a.filter((x) => x.offsetParent).map((t) => [...t.querySelectorAll('tr')].slice(0, 12).map((r) => r.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean)));
-  const print = path.join(pastaPrints(), (nome || 'tela') + '.png');
-  await p.screenshot({ path: print });
+  let print = null;
+  if (nome) { print = path.join(pastaPrints(), nome + '.png'); await p.screenshot({ path: print }); }
   return { url: p.url(), campos, botoes, dialogos: await dialogos(p), toasts: await toasts(p), obrigatorios: await obrigatorios(p, false), tabelas, print };
 }
 

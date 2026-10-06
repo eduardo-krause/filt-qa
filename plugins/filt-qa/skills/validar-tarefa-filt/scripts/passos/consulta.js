@@ -6,7 +6,7 @@ module.exports = async (p, lib, a) => {
   await inp.fill(a.busca); await p.keyboard.press('Enter'); await lib.esperar(p, 4000);
   const cab = (await p.locator('thead tr').first().innerText().catch(()=>'')).replace(/\s+/g,' ');
   const linhas = (await p.locator('tbody tr').allInnerTexts()).map(s => s.replace(/\s+/g,' ').trim());
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), (a.print || 'consulta') + '.png') });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), a.print + '.png') });
   let det = null;
   if (a.detalhe) {
     await p.getByText(a.detalhe, { exact: true }).first().click(); await lib.esperar(p, 4000);
@@ -15,7 +15,7 @@ module.exports = async (p, lib, a) => {
     await lib.esperar(p, 800);
     const txt = await p.innerText('body');
     const i = txt.indexOf('Custos'); det = txt.slice(Math.max(0,i-50), i + 900).replace(/\n+/g,' | ');
-    await p.screenshot({ path: require('path').join(lib.pastaPrints(), (a.print || 'consulta') + '-detalhe.png') });
+    if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), a.print + '-detalhe.png') });
   }
   return { cab, linhas, det };
 };

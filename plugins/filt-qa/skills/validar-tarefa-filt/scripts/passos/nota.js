@@ -31,7 +31,7 @@ module.exports = async (p, lib, a) => {
     for (let k = 0; k < 10 && await bAdd.isDisabled(); k++) await lib.esperar(p, 700);
     if (await bAdd.isDisabled()) {
       const inv = await dlg.locator('.ng-invalid').evaluateAll(a => [...new Set(a.map(e => e.tagName + '#' + (e.id || e.getAttribute('name') || '')))].slice(0, 20));
-      await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'nf-add-desabilitado.png') });
+      if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'nf-add-desabilitado.png') });
       return { erro: 'Adicionar desabilitado', item: it.item, invalidos: inv, log };
     }
     await bAdd.click(); await lib.esperar(p, 2500);
@@ -50,7 +50,7 @@ module.exports = async (p, lib, a) => {
   }
   log.push(['frete', await lib.dd(p, 'Tipo do Frete', a.tipoFrete || 'Sem Ocorr').catch(e => 'frete:' + e.message.slice(0, 80))]);
   if (a.infoCompl) log.push(['info', (await lib.ac(p, '=Informação Complementar', '', '').catch(e => ({ ok: e.message.slice(0, 60) }))).ok]);
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'nf-' + a.numero + '-antes.png') });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'nf-' + a.numero + '-antes.png') });
   if (a.salvar === false) return { log, chave: ch };
   let s = await lib.salvar(p); log.push(['salvar1', s.status, s.obrigatorios, s.toasts]);
   if (s.status === 'acerto_financeiro') {
@@ -58,6 +58,6 @@ module.exports = async (p, lib, a) => {
     s = await lib.salvar(p); log.push(['salvar2', s.status, s.obrigatorios, s.toasts, s.dialogos]);
   }
   await lib.esperar(p, 2000);
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'nf-' + a.numero + '-salva.png') });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'nf-' + a.numero + '-salva.png') });
   return { log, chave: ch, url: p.url(), status: s.status };
 };

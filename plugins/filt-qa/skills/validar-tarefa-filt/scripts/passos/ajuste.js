@@ -15,6 +15,6 @@ module.exports = async (p, lib, a) => {
   await dlg.getByRole('button', { name: 'Adicionar', exact: true }).click(); await lib.esperar(p, 2500);
   const c = p.locator('.p-dialog:visible button:has-text("Cancelar")'); if (await c.count()) { await c.last().click(); await lib.esperar(p, 1500); }
   const s = await lib.salvar(p); log.push([s.status, s.obrigatorios, s.toasts, s.dialogos.map(x => x.slice(0, 150))]);
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), `ajuste-${a.item.replace(/\W+/g, '_')}-${a.qtd}.png`) });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), `ajuste-${a.item.replace(/\W+/g, '_')}-${a.qtd}.png`) });
   return { log, url: p.url() };
 };

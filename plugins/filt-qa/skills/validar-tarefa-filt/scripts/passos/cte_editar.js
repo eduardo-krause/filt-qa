@@ -15,9 +15,9 @@ module.exports = async (p, lib, a) => {
     const row = p.locator('tr', { hasText: 'Frete' }).last();
     await lib.digitar(p, row.locator('input').last(), Math.round(a.valor * 100)); await lib.esperar(p, 1500);
   }
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-editado-antes.png`) });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-editado-antes.png`) });
   let s = await lib.salvar(p); log.push(['salvar1', s.status, s.obrigatorios, s.toasts, s.dialogos.map(x => x.slice(0, 150))]);
   if (s.status === 'acerto_financeiro') { log.push(['acerto', await lib.acerto(p, 'Dinheiro')]); s = await lib.salvar(p); log.push(['salvar2', s.status, s.obrigatorios, s.toasts, s.dialogos.map(x => x.slice(0, 150))]); }
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-editado.png`) });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-editado.png`) });
   return log;
 };

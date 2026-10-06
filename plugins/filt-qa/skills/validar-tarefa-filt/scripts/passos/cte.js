@@ -2,7 +2,7 @@
 module.exports = async (p, lib, a) => {
   const base = p.url().split('/').slice(0,3).join('/');
   const log = [];
-  const shot = (n) => p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-${n}.png`) });
+  const shot = (n) => a.print && p.screenshot({ path: require('path').join(lib.pastaPrints(), `cte-${a.numero}-${n}.png`) });
   if (!a.continuar) {
     await p.goto(base + '/fiscal/conhecimento-de-transporte'); await lib.esperar(p, 2500); await p.reload(); await lib.esperar(p, 3500);
     await p.getByRole('button', { name: 'Novo' }).first().click(); await lib.esperar(p, 4000);

@@ -23,6 +23,6 @@ module.exports = async (p, args, lib, { cfg, sessao }) => {
   if (prod.length) res.bloqueio = `DF-e em PRODUÇÃO (${prod.join(', ')}) — NÃO emitir; avisar a pessoa.`;
   else if (duvida.length) res.bloqueio = `Não deu para confirmar o ambiente (${duvida.join('; ')}) — não emitir sem conferir com a pessoa.`;
   cfg.gravarSessao({ [sessao.ambiente === 'producao' ? 'dfe_producao' : 'dfe_at']: res });
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'dfe-tela.png') });
+  if (args.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'dfe-tela.png') });
   return res;
 };

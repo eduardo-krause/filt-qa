@@ -14,7 +14,7 @@
 //  {"menu": "Excluir"}                             menu ⋮ (sem valor = listar)
 //  {"confirmar": "Excluir"}                        botão do diálogo de confirmação
 //  {"esperar": 3000}
-//  {"print": "nome"}
+//  {"print": "nome"}                              print — só quando a pessoa pedir
 module.exports = async (p, args, lib, { sessao }) => {
   const log = [];
   const grava = (args.acoes || []).some((a) => ['salvar', 'acerto', 'confirmar'].includes(Object.keys(a)[0]) || (a.menu && a.menu !== true));
@@ -51,6 +51,6 @@ module.exports = async (p, args, lib, { sessao }) => {
     log.push({ [k]: v, resultado: r });
     if (r && r.ok === false) break;
   }
-  const fim = await lib.retrato(p, args.print || 'apos-acoes');
+  const fim = await lib.retrato(p, args.print);
   return { log, tela: { url: fim.url, dialogos: fim.dialogos, toasts: fim.toasts, obrigatorios: fim.obrigatorios, print: fim.print } };
 };

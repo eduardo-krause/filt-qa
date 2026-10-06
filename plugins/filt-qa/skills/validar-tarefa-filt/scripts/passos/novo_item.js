@@ -23,6 +23,6 @@ module.exports = async (p, lib, a) => {
   log.push(await lib.ac(p, 'Classificação Tributária IBS CBS', '000001').catch(e => 'cl:' + e.message.slice(0,80)));
   const s = await lib.salvar(p);
   const c = p.locator('.p-dialog:visible button:has-text("Cancelar")'); if (await c.count()) { await c.last().click(); await lib.esperar(p, 2000); }
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'item-' + a.descricao.replace(/\W+/g,'_') + '.png') });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), 'item-' + a.descricao.replace(/\W+/g,'_') + '.png') });
   return { log: log.map(x => typeof x === 'object' ? JSON.stringify(x).slice(0,150) : x), salvar: s, url: p.url() };
 };

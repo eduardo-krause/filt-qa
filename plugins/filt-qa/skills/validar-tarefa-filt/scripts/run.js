@@ -22,9 +22,6 @@ const lib = require('./lib/helpers');
     if (r !== undefined) console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1));
   } catch (e) {
     console.log('ERRO: ' + e.message.split('\n').slice(0, 6).join('\n'));
-    const shot = path.join(lib.pastaPrints(), 'erro.png');
-    await p.screenshot({ path: shot }).catch(() => {});
-    console.log('print do erro: ' + shot);
     process.exitCode = 1;
   }
   process.exit();

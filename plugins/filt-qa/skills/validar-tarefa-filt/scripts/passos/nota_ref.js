@@ -11,9 +11,9 @@ module.exports = async (p, lib, a) => {
   await lib.esperar(p, 2000);
   log.push(['frete', await lib.dd(p, 'Tipo do Frete', 'Sem Ocorr').catch(e => 'frete ' + e.message.slice(0, 60))]);
   if (a.infoCompl) log.push(['info', (await lib.ac(p, '=Informação Complementar', '', '').catch(e => ({ ok: e.message.slice(0, 60) }))).ok]);
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), `ref-${a.numeroRef}-antes.png`) });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), `ref-${a.numeroRef}-antes.png`) });
   let s = await lib.salvar(p); log.push(['salvar1', s.status, s.obrigatorios, s.toasts, s.dialogos.map(x => x.slice(0, 200))]);
   if (s.status === 'acerto_financeiro') { log.push(['acerto', await lib.acerto(p, a.acerto)]); s = await lib.salvar(p); log.push(['salvar2', s.status, s.obrigatorios, s.toasts, s.dialogos.map(x => x.slice(0, 300))]); }
-  await p.screenshot({ path: require('path').join(lib.pastaPrints(), `ref-${a.numeroRef}-salvo.png`) });
+  if (a.print) await p.screenshot({ path: require('path').join(lib.pastaPrints(), `ref-${a.numeroRef}-salvo.png`) });
   return { log, url: p.url(), status: s.status };
 };
