@@ -57,6 +57,7 @@ Se a URL do AT citar outra demanda (número `nmtz-` diferente da tarefa), não u
 - **Conteúdo extenso do cadastro não reprova:** nome/descrição longa que não cabe no layout (ex.: etiqueta) e empurra ou corta outros campos fica com o cliente, que valida o próprio cadastro/layout. Registrar como observação no caso (OK, "desconsiderado — cliente valida"), sem número de reprovação nem vídeo. Erro, travamento ou dado errado continuam reprovando.
 - **Permissão se valida pela tela:** sem o botão/menu o usuário não aciona; rota direta caindo em `/401` é o esperado. API aceitar chamada direta sem permissão não é reprovação.
 - **Hyperlinks, caixa dos textos, campo desabilitado e resoluções de tela:** regras em `referencias/layout-e-design-system.md`.
+- **Casas decimais de quantidade em relatório:** "padronizar as casas decimais da quantidade" = exibir o número de casas configurado para a **unidade de medida** do item (ver `../regras-sistema-filt/referencias/apontamento-producao.md`). Conferir em **todas as camadas** da rotina (listagem em tela, formulário, PDF e CSV); divergência numa delas reprova. Valores monetários seguem com 2 casas.
 
 ## Credenciais de acesso ao sistema
 Cada pessoa tem o **próprio** `~/.claude/filt-qa/config.json` (modelo: `config.example.json` na raiz do plugin; nunca vai para o repositório). Usuários em `erp.usuarios`:
