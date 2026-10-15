@@ -16,6 +16,7 @@ Carregue só a referência da rotina que precisa:
 | `referencias/nota-fiscal.md` | Entrada/saída em `NOTA_FISCAL` |
 | `referencias/cartao-a-receber.md` | Onde ficam os títulos de cartão a receber |
 | `referencias/certificado-digital.md` | Onde fica a configuração real de certificado |
+| `referencias/apontamento-producao.md` | Produção Interna: rotas e menu, relatório (filtros obrigatórios, listagem/matérias-primas, export PDF/CSV), form do processo, casas decimais por unidade e cálculo do custo total |
 
 ## Quem pode alterar
 Estas referências são **só leitura** no plugin instalado. Fluxo novo confirmado numa validação: anotar em `~/.claude/filt-qa/fluxos-novos.md`; a pessoa envia com **`/compartilhar-regras`** (abre um Pull Request) e o mantenedor revisa e publica.
