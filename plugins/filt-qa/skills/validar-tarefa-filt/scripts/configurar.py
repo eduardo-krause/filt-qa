@@ -5,7 +5,8 @@ O que faz:
   2. instala pymysql e pypdf no Python, se faltarem
   3. instala o Playwright + Chromium + ffmpeg na pasta pessoal (~/.claude/filt-qa) e descobre os caminhos
   4. cria ~/.claude/filt-qa/config.json a partir do modelo e preenche o que não é pessoal (caminhos, pastas)
-  5. agenda a atualização semanal do plugin (Windows: Agendador de Tarefas; Linux: cron) — segunda 08:30
+  5. agenda a atualização semanal do plugin (Windows: Agendador de Tarefas; Linux: cron) — segunda 08:30,
+     e o envio semanal das regras por Pull Request — sexta 09:00 (via checar_config.py)
   6. devolve os dados pessoais que ainda faltam (login do ERP, banco...) — esses a IA pede à pessoa
 Comandos com sudo NÃO são executados aqui: vêm em "precisa_sudo" para a pessoa rodar (no Claude Code: ! sudo ...).
 Nunca imprime senha/CPF.
@@ -120,6 +121,7 @@ else:
     r = run(['bash', os.path.join(AQUI, 'agendar-atualizacao-semanal.sh')])
     (res['feito'] if r.returncode == 0 else res['avisos']).append('atualização semanal: ' + (r.stdout.strip() or 'ok') if r.returncode == 0 else 'atualização semanal: ' + (r.stderr or r.stdout)[-300:])
 
+# 5b) o envio semanal de regras por PR é agendado pelo checar_config.py logo abaixo (sexta 09:00)
 # 6) o que ainda falta (dados pessoais)
 r = run([sys.executable, os.path.join(AQUI, 'checar_config.py')])
 try: res['config'] = json.loads(r.stdout)

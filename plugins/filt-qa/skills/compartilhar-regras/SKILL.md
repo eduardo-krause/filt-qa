@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # Compartilhar regras com a equipe
 
-Cada pessoa aprende regras do sistema durante as validações. Esta skill junta o que a pessoa confirmou e abre um **Pull Request** no repositório do plugin. O **mantenedor revisa os PRs na sexta** e publica; na segunda todos recebem. Ninguém edita a `main` direto.
+Cada pessoa aprende regras do sistema durante as validações. Esta skill junta o que a pessoa confirmou e abre um **Pull Request** no repositório do plugin. O **mantenedor revisa os PRs na sexta** e publica; na segunda todos recebem. Ninguém edita a `master` direto.
+
+**Envio automático:** toda sexta 09:00 o `scripts/envio_automatico.py` (agendado pelo `checar_config.py` do validar-tarefa-filt) abre sozinho um PR com as linhas novas do `fluxos-novos.md` (em `contribuicoes/`), sem Claude. As linhas já enviadas ficam em `~/.claude/filt-qa/envio-auto-estado.json`; `python scripts/envio_automatico.py pendentes` mostra o que ainda falta. Esta skill é o envio manual: para mandar antes ou escolher o que vai — no Passo 1, pular o que o `pendentes` não lista mais (já foi no automático).
 
 Script: `scripts/compartilhar.py` (na pasta desta skill). Leia `CONTRIBUINDO.md` na raiz do repositório se precisar de exemplos.
 
@@ -26,7 +28,7 @@ Script: `scripts/compartilhar.py` (na pasta desta skill). Leia `CONTRIBUINDO.md`
 ```bash
 python compartilhar.py preparar
 ```
-Devolve a `pasta` (cópia do repositório só para contribuição, em `~/.claude/filt-qa/contrib-filt-qa`) e o `branch` novo, criado a partir da `main` atual. **Editar só dentro dessa pasta** — nunca no plugin instalado (`~/.claude/plugins/...`).
+Devolve a `pasta` (cópia do repositório só para contribuição, em `~/.claude/filt-qa/contrib-filt-qa`) e o `branch` novo, criado a partir da `master` atual. **Editar só dentro dessa pasta** — nunca no plugin instalado (`~/.claude/plugins/...`).
 
 ## Passo 3 — Escrever as regras nos arquivos
 - Ler o arquivo de destino antes e encaixar a regra na seção da rotina, no mesmo estilo (listas curtas, ids entre crases).
@@ -59,6 +61,6 @@ O `enviar` repete a varredura, faz commit e push do branch e abre o PR (`gh`). S
 - Responder com o link do PR e lembrar que ele entra na publicação depois da revisão de sexta.
 
 ## Regras invioláveis
-1. Nunca enviar para a `main`, nunca fazer merge, nunca publicar versão — isso é do mantenedor.
+1. Nunca enviar para a `master`, nunca fazer merge, nunca publicar versão — isso é do mantenedor.
 2. Nunca enviar dado pessoal ou de cliente (a varredura bloqueia, mas escrever genérico desde o início).
 3. Só regra confirmada funcionando ou decisão explícita da pessoa. Na dúvida, perguntar.

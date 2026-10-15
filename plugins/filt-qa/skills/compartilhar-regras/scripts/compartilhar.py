@@ -6,7 +6,7 @@ uso:
   python compartilhar.py enviar --titulo "..." --corpo <arquivo.md>   # varre, faz commit, push e abre o PR
 
 A cópia de contribuição fica em <FILT_QA_HOME>/contrib-filt-qa (padrão ~/.claude/filt-qa/contrib-filt-qa),
-separada do plugin instalado e de qualquer clone de trabalho. Nunca envia para a main: só branch + PR.
+separada do plugin instalado e de qualquer clone de trabalho. Nunca envia para a branch principal (master): só branch + PR.
 Quem revisa e publica é o mantenedor do plugin.
 """
 import datetime, getpass, json, os, re, shutil, subprocess, sys, urllib.parse
@@ -14,8 +14,9 @@ import datetime, getpass, json, os, re, shutil, subprocess, sys, urllib.parse
 REPO_URL = 'https://github.com/eduardo-krause/filt-qa.git'
 REPO_WEB = 'https://github.com/eduardo-krause/filt-qa'
 HOME = os.environ.get('FILT_QA_HOME') or os.path.join(os.path.expanduser('~'), '.claude', 'filt-qa')
-PASTA = os.path.join(HOME, 'contrib-filt-qa')
-ESTADO = os.path.join(HOME, 'contrib-estado.json')
+# FILT_QA_CONTRIB: outra cópia de contribuição (o envio automático usa a dele, sem mexer na do envio manual)
+PASTA = os.environ.get('FILT_QA_CONTRIB') or os.path.join(HOME, 'contrib-filt-qa')
+ESTADO = PASTA + '-estado.json' if os.environ.get('FILT_QA_CONTRIB') else os.path.join(HOME, 'contrib-estado.json')
 
 # padrões que nunca podem ir para o plugin
 PROIBIDOS = [
@@ -39,6 +40,12 @@ def git(*args, cwd=PASTA, checar=True):
     if checar and r.returncode != 0:
         sai({'ok': False, 'erro': f'git {" ".join(args)} falhou', 'saida': (r.stderr or r.stdout).strip()[-800:]})
     return r.stdout.strip()
+
+
+def principal():
+    """Branch principal do repositório (origin/HEAD), seja qual for o nome (master; antes era main)."""
+    ref = git('symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD', checar=False)
+    return ref or 'origin/master'
 
 
 def gh_exe():
@@ -109,9 +116,10 @@ def preparar():
             sai({'ok': False, 'erro': 'não consegui clonar o repositório (convite aceito? `gh auth login` e `gh auth setup-git` feitos?)', 'saida': r.stderr.strip()[-600:]})
     if git('status', '--porcelain'):
         sai({'ok': False, 'erro': f'a cópia de contribuição tem alterações não enviadas em {PASTA}. Envie (enviar) ou descarte antes de começar outra.'})
-    git('fetch', '-q', 'origin')
+    git('fetch', '-q', '--prune', 'origin')
+    git('remote', 'set-head', 'origin', '-a', checar=False)
     branch = f'regras/{login()}-{datetime.datetime.now():%Y%m%d-%H%M}'
-    git('checkout', '-q', '-B', branch, 'origin/main')
+    git('checkout', '-q', '-B', branch, principal())
     json.dump({'branch': branch, 'criado': datetime.datetime.now().isoformat(timespec='seconds')}, open(ESTADO, 'w', encoding='utf-8'))
     sai({'ok': True, 'pasta': PASTA, 'branch': branch,
          'editar': ['plugins/filt-qa/skills/regras-sistema-filt/referencias/*.md (fatos do sistema)',
@@ -121,14 +129,14 @@ def preparar():
 
 def alterados():
     git('add', '-A')
-    return [f for f in git('diff', '--cached', '--name-only', 'origin/main').splitlines() if f]
+    return [f for f in git('diff', '--cached', '--name-only', principal()).splitlines() if f]
 
 
 def varrer(imprimir=True):
     arqs = alterados()
     if not arqs:
-        sai({'ok': False, 'erro': 'nada mudou em relação à main — edite os arquivos na pasta de contribuição primeiro', 'pasta': PASTA})
-    diff = git('diff', '--cached', '-U0', 'origin/main')
+        sai({'ok': False, 'erro': 'nada mudou em relação à branch principal — edite os arquivos na pasta de contribuição primeiro', 'pasta': PASTA})
+    diff = git('diff', '--cached', '-U0', principal())
     novas = [l[1:] for l in diff.splitlines() if l.startswith('+') and not l.startswith('+++')]
     achados = []
     pessoais = valores_pessoais()
@@ -185,7 +193,7 @@ def enviar(titulo, corpo_arq):
     git('commit', '-q', '-m', titulo)
     push = subprocess.run(['git', 'push', '-q', '-u', 'origin', branch], cwd=PASTA, capture_output=True, text=True)
     if push.returncode == 0:
-        url, erro = gh('pr', 'create', '--base', 'main', '--head', branch, '--title', titulo, '--body-file', corpo_arq)
+        url, erro = gh('pr', 'create', '--base', principal().split('/', 1)[1], '--head', branch, '--title', titulo, '--body-file', corpo_arq)
         if url:
             sai({'ok': True, 'pr': url, 'branch': branch, 'arquivos': res['arquivos']}, 0)
     else:
