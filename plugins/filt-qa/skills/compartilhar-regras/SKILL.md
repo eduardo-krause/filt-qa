@@ -12,13 +12,14 @@ Script: `scripts/compartilhar.py` (na pasta desta skill). Leia `CONTRIBUINDO.md`
 
 ## O que pode entrar
 - **Fato do sistema confirmado funcionando**: passo de tela, campo obrigatório, mensagem exata, id de campo, rota, tabela/coluna onde o dado grava, cálculo conferido no banco. → `regras-sistema-filt/referencias/<rotina>.md` (ou `fluxos-de-tela.md`).
+- **Regra de negócio confirmada pela pessoa** (`[regra]`: cálculo, validação/bloqueio, prazo, mudança de situação, o que é permitido em cada estado): só entra se a pessoa respondeu como a regra é. Regra de negócio anotada como `[fato]` ou deduzida da tela sem essa resposta **não entra**: perguntar à pessoa antes. → `regras-sistema-filt/referencias/<rotina>.md`.
 - **Critério de julgamento decidido pela pessoa**: o que é ou não é bug, o que não vira ponto para a PO, como registrar no relatório (ex.: "lote vencido com saldo deve aparecer"). → `validar-tarefa-filt/SKILL.md`, seção **Critérios de julgamento** (ou `referencias/layout-e-design-system.md` / `relatorio.md` quando for sobre isso).
 - **Não entra**: hipótese ou dúvida (fica no relatório), qualquer coisa só daquela tarefa, e **nenhum dado pessoal ou de cliente**: id de tarefa (NMTZ), nome/número de base ou banco, CPF, CNPJ, e-mail, senha, host, nome de pessoa, nome de empresa cliente. Escrever a regra de forma genérica ("item sem controle de lote", não "item 30 da base X").
 
 ## Passo 1 — Levantar o que compartilhar
 1. Ler `~/.claude/filt-qa/fluxos-novos.md` (blocos ainda sem a marca "enviado no PR").
 2. Somar as regras que a pessoa ensinou **nesta conversa** (correções do tipo "isso não é bug", "deve aparecer sim", "ignora essa regra").
-3. Para cada uma: classificar (**fato** ou **critério**), escrever em uma ou duas frases genéricas e indicar o arquivo de destino.
+3. Para cada uma: classificar (**fato**, **regra** ou **critério**), escrever em uma ou duas frases genéricas e indicar o arquivo de destino.
 4. Mostrar a lista numerada à pessoa e **esperar o ok** (ela pode tirar ou corrigir itens).
 
 ## Passo 2 — Preparar a cópia de contribuição
@@ -42,7 +43,7 @@ python compartilhar.py enviar --titulo "Regras: <resumo curto>" --corpo <arquivo
 O corpo do PR (arquivo `.md` na pasta de rascunho) segue este modelo, uma entrada por regra:
 ```
 ## Regras enviadas
-### 1. <título curto> — fato | critério
+### 1. <título curto> — fato | regra | critério
 - **Regra:** <texto como ficou no arquivo>
 - **Arquivo:** <caminho>
 - **Como foi confirmada:** <rotina e o que foi visto, com data; sem id de tarefa nem base>
