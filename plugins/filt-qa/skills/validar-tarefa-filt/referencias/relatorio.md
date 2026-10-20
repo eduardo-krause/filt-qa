@@ -8,6 +8,7 @@ Parecer **APROVAR** só com todos os casos da tarefa em OK (o script rebaixa se 
 
 **Escrever para quem não acompanhou o teste**: linguagem simples, sem jargão de banco quando não for preciso.
 - `parecer.texto`: em 2 ou 3 frases, o que funcionou, o que reprovou e o que falta.
+- `casos` = **todos** os casos do campo "Casos de testes" do Jira, com o id igual ao número dele ("01", "02"…) e origem "Caso de Teste NN do Jira"; `extras` = os adicionados (A1, A2…). Antes de gerar o PDF, conferir que `casos` tem a mesma quantidade de casos do campo.
 - Cada caso: `origem` (de onde vem a regra: critério, comentário da PO, reprovação anterior, ADICIONADO + motivo), `cenario` (o que foi feito), `esperado` (com a conta) e `obtido`.
 - **Caso FALHOU** — sempre preencher `passos` (lista para reproduzir), `impacto` (o que isso causa para o usuário), `producao` (igual/diferente/não se aplica) e, só se a pessoa pediu vídeo, `video`. Isso vira o bloco "Por que reprovou".
 - **BLOQUEADO / NÃO TESTÁVEL** — preencher `motivo`.
