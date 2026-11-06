@@ -16,6 +16,8 @@ Carregue só a referência da rotina que precisa:
 | `referencias/nota-fiscal.md` | Entrada/saída em `NOTA_FISCAL` |
 | `referencias/cartao-a-receber.md` | Onde ficam os títulos de cartão a receber |
 | `referencias/certificado-digital.md` | Onde fica a configuração real de certificado |
+| `referencias/estorno-de-duplicatas.md` | Estorno de Duplicatas: rota, filtro (sidebar do funil), seleção por GRUPO_BAIXA, modal de confirmação, intervalo de datas liberado no calendário de estorno, gravação no banco |
+| `referencias/baixa-de-duplicatas.md` | Baixa de Duplicatas (acerto financeiro) e Gestão de Caixa/Bancos (extrato) |
 
 ## Quem pode alterar
 Estas referências são **só leitura** no plugin instalado. Fluxo novo confirmado numa validação: anotar em `~/.claude/filt-qa/fluxos-novos.md`; a pessoa envia com **`/compartilhar-regras`** (abre um Pull Request) e o mantenedor revisa e publica.
