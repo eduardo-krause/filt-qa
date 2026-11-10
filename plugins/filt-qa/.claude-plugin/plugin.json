@@ -1,6 +1,6 @@
 {
   "name": "filt-qa",
-  "version": "1.0.9",
+  "version": "1.1.0",
   "description": "Validação de tarefas NMTZ no ERP Filt/Nimitz e regras do sistema confirmadas em teste",
   "author": { "name": "Equipe de QA do Filt" }
 }

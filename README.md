@@ -1,3 +1,5 @@
+> **Este plugin foi substituído pelo [filt-qa-auto](https://github.com/eduardo-krause/filt-qa-auto)** (`/teste-automatizado-filt`). Para migrar, mande o link dele ao Claude Code e peça para instalar — a skill `migrar-para-filt-qa-auto` cuida do resto.
+
 # Validador de tarefas do Filt
 
 Plugin do Claude Code que valida tarefas do Jira (NMTZ) no ERP Filt: lê a tarefa, monta o plano de testes, testa pela tela, confere no banco e entrega um PDF com o parecer.
