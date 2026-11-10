@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Validar tarefa do Filt
 
-> **Plugin substituído.** O `filt-qa` não recebe mais atualizações; o substituto é o **filt-qa-auto** (`/teste-automatizado-filt`). Antes de qualquer coisa, avisar a pessoa e perguntar se quer migrar agora (seguir a skill `migrar-para-filt-qa-auto` deste plugin — leva poucos minutos e mantém config e histórico). Se ela preferir validar esta tarefa antes, seguir normalmente e lembrar da migração no fim.
+> **Plugin substituído.** O `filt-qa` não recebe mais atualizações; o substituto é o **filt-qa-auto** (`/teste-tarefa`). Antes de qualquer coisa, avisar a pessoa e perguntar se quer migrar agora (seguir a skill `migrar-para-filt-qa-auto` deste plugin — leva poucos minutos e mantém config e histórico). Se ela preferir validar esta tarefa antes, seguir normalmente e lembrar da migração no fim.
 
 Scripts na pasta `scripts/` deste skill (rodar com Bash a partir dela).
 

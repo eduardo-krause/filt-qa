@@ -1,4 +1,4 @@
-> **Este plugin foi substituído pelo [filt-qa-auto](https://github.com/eduardo-krause/filt-qa-auto)** (`/teste-automatizado-filt`). Para migrar, mande o link dele ao Claude Code e peça para instalar — a skill `migrar-para-filt-qa-auto` cuida do resto.
+> **Este plugin foi substituído pelo [filt-qa-auto](https://github.com/eduardo-krause/filt-qa-auto)** (`/teste-tarefa`). Para migrar, mande o link dele ao Claude Code e peça para instalar — a skill `migrar-para-filt-qa-auto` cuida do resto.
 
 # Validador de tarefas do Filt
 
