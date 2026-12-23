@@ -90,3 +90,8 @@ Natureza **CT-E ENTRADA** → Número CT-e, Série, Emitente → **Adicionar Doc
 - Custo/valores do item: `ITEM_FILIAL_VALORES` (e histórico em `ITEM_VALOR_MEDIO_AQUISICAO` / `ITEM_CUSTO_MEDIO`). Detalhes em `custo-e-valores-do-item.md`.
 - Nota: `NOTA_FISCAL` (situação 1 = normal, 3 = cancelada) + `NOTA_FISCAL_ITEM` (`VALOR_DESCONTO` é unitário) + movimento por `ESTOQUE_MOVIMENTO_NOTA_FISCAL_ITEM`.
 - Conexão: `ref_database_connection.md`. Automação: `ref_playwright_local.md`.
+
+## Acesso: detalhes
+- O nome da empresa no login pode ter espaços duplos; a comparação de texto precisa ser exata.
+- Login do mesmo usuário em outra aba/pessoa derruba a sessão. A sessão abre na última filial acessada: conferir antes de testar.
+- Permissão nova só vale após novo login.
